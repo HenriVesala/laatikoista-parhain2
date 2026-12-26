@@ -15,12 +15,16 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
 
 ## Pelattavaa
 
-- **Yksinpeli – tikapuut:** 3 vastustajaa ja huipulla pomo, Rusinaruhtinas Maksalaatikko. Voitetut haastajat ja pomo avautuvat pelattaviksi
-  (tallentuu selaimeen). Häviön jälkeen voi yrittää uudelleen, ja haastajan voi ohittaa.
-- **Salaiset haastajat** ilmestyvät tikapuille seuraavaksi otteluksi, kerran pelikertaa kohden:
-  Bataattilaatikko, kun voitat erän alle 18 sekunnissa, Kaalilaatikko, kun voitat erän alle 10 %:n vahingoilla, Liha-perunasoselaatikko, kun tyrmäät
+- **Joululaatikko-cup (yksinpeli):** ensin perulaatikot Lanttu, Peruna ja Porkkana (paitsi oma laatikko), sitten pomo
+  Rusinaruhtinas Maksalaatikko ja finaalissa Bataattilaatikko, joka haastaa Maksan kukistajan. Cupin voittaja saa pysyvän
+  tonttulakin. Voitetut haastajat ja pomo avautuvat pelattaviksi (tallentuu selaimeen). Häviön jälkeen voi yrittää uudelleen,
+  ja salaisen haastajan voi ohittaa.
+- **Salaiset haastajat** ilmestyvät cupiin seuraavaksi otteluksi, kerran pelikertaa kohden:
+  Kaalilaatikko, kun voitat erän alle 10 %:n vahingoilla, Liha-perunasoselaatikko, kun tyrmäät
   vastustajan erikoisiskulla, Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää,
   Punajuurilaatikko, kun teet 6 osuman sarjan, ja Silakkalaatikko, kun torjut 10 iskua yhdessä ottelussa.
+- **Laatikoista parhain -cup** avautuu päävalikkoon, kun kaikki laatikot on avattu: kaikki muut yhdeksän laatikkoa
+  peräkkäin, lopussa Maksa ja Bataatti. Voittaja saa pysyvän kruunun (kruunu korvaa tonttulakin).
 - **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
 - **Kymmenen laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja kaksi erikoisiskua. Pääisku vaatii täyden
   Joulumielen ja tehdään puolustus + erikois (↓ + C), erikoislyönti (pelkkä erikois) vie kolmanneksen Joulumielestä:

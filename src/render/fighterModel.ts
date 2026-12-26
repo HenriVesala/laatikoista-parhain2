@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { CharDef } from '../game/characters';
 import type { Fighter } from '../game/fighter';
+import { params } from '../core/params';
+import { trophyOf } from '../core/storage';
 import { canvasTex, crustTex, foodSideTex, hex, rng, shade, starSpriteTex, std } from './common';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -183,6 +185,13 @@ export class FighterView {
     this.stars.position.y = FOOD_TOP + 0.45;
     this.stars.visible = false;
     this.inner.add(this.stars);
+
+    // cup-palkinnot: kruunu (Laatikoista parhain -cup) tai tonttulakki (Joululaatikko-cup)
+    if (!shadow) {
+      const trophy = params.trophy === 'hat' || params.trophy === 'crown' ? params.trophy : trophyOf(def.id);
+      if (trophy === 'crown') this.addCrown(true);
+      else if (trophy === 'hat') this.addHat();
+    }
 
     this.root.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) o.castShadow = true;
@@ -473,7 +482,27 @@ export class FighterView {
   }
 
   /** voittajan kruunu */
-  addCrown(): void {
+  /** Pieni tonttulakki vinossa laatikon päällä. */
+  addHat(): void {
+    const hat = new THREE.Group();
+    const red = std(0xc8102e, { roughness: 0.75 });
+    const white = std(0xfaf7f2, { roughness: 0.95 });
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.46, 18), red);
+    cone.position.y = 0.25;
+    cone.rotation.z = -0.35;
+    cone.position.x = 0.06;
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.065, 8, 22), white);
+    brim.rotation.x = Math.PI / 2;
+    brim.position.y = 0.04;
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), white);
+    pom.position.set(0.15, 0.47, 0);
+    hat.add(cone, brim, pom);
+    hat.position.set(0.32, FOOD_TOP + 0.08, 0.05);
+    hat.rotation.z = -0.15;
+    this.inner.add(hat);
+  }
+
+  addCrown(small = false): void {
     const gold = std(0xffc63a, { metalness: 0.9, roughness: 0.25, emissive: 0x4a3000, emissiveIntensity: 0.5 });
     const crown = new THREE.Group();
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.22, 24, 1, true), gold);
@@ -487,7 +516,10 @@ export class FighterView {
       gem.position.set(Math.cos(a) * 0.41, 0.0, Math.sin(a) * 0.41);
       crown.add(spike, gem);
     }
-    crown.position.set(0, FOOD_TOP + 0.16, 0);
+    if (small) {
+      crown.scale.setScalar(0.55);
+      crown.position.set(0.3, FOOD_TOP + 0.15, 0.05);
+    } else crown.position.set(0, FOOD_TOP + 0.16, 0);
     crown.rotation.z = -0.12;
     this.inner.add(crown);
   }

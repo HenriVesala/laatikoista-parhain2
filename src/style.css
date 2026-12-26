@@ -153,6 +153,13 @@ html, body {
 .rung .pt { transform: scale(0.7); margin: -8px; }
 .rung b { font: 900 16px var(--head); }
 .rung small { display: block; opacity: 0.75; font-size: 12px; }
+.ladder.long { gap: 3px; }
+.ladder.long .rung { padding: 2px 14px; }
+.ladder.long .rung .pt { transform: scale(0.5); margin: -14px -10px; }
+.ladder.long .rung b { font-size: 14px; }
+.ladder.long .rung.cur { transform: scale(1.04); }
+.card .trophy { position: absolute; top: -12px; right: -6px; font-style: normal; font-size: 22px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
+.title-menu button.gold { color: var(--gold); }
 .rung .lbl { margin-left: auto; font: 900 12px var(--head); color: var(--gold); }
 .vs { font: 900 clamp(60px, 9vw, 120px) var(--head); color: var(--red); -webkit-text-stroke: 3px var(--cream); animation: pop 0.6s; filter: drop-shadow(0 6px 0 #3a1406); }
 

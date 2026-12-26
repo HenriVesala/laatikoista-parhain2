@@ -14,4 +14,6 @@ export const params = {
   advance: Number(sp.get('advance') ?? '0') || 0,
   unlockAll: sp.get('unlock') === 'all',
   debug: sp.get('debug') ?? '',
+  /** pakota palkinto kaikille: hat | crown (kuvakaappauksia varten) */
+  trophy: sp.get('trophy') ?? '',
 };

@@ -99,8 +99,8 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     special2: { kind: 'fireball', name: 'Tulinen bataatti', desc: 'Hehkuva bataattipallo, joka kaataa kenet tahansa.' },
     garnish: 'pecan',
     unlock: 'secret',
-    hint: 'Voita erä alle 18 sekunnissa',
-    intro: ['Tuo oli tulinen erä. Katsotaan, kestätkö kuumempaa.', 'Tulin tänne asti vain tätä varten.', 'Uusi maku, uusi kunkku.'],
+    hint: 'Kukista Maksalaatikko cupissa',
+    intro: ['Kaadoit Rusinaruhtinaan? Cupin finaali on minun pöydässäni.', 'Tulin tänne asti vain tätä varten.', 'Uusi maku, uusi kunkku.'],
     win: ['Perinteet kumoon!', 'Maistuiko eksotiikka?', 'Pekaanit eivät valehtele.'],
   },
   makaroni: {
