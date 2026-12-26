@@ -198,7 +198,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     name: 'Janssonin laatikko',
     epithet: 'Janssonin kiusaus',
     tag: 'Kiusaaja',
-    desc: 'Ruotsista muuttanut kermainen välituntien kauhu. Tönii, nimittelee ja vie muiden ruokarahat – ja virnistää koko ajan.',
+    desc: 'Ruotsista muuttanut kermainen välituntien kauhu. Tönii, nimittelee finnjäveliksi ja heittää pipon lumihankeen – ja virnistää koko ajan.',
     food: { base: 0xf0d48a, light: 0xfbecc0, dark: 0xb08a40, crust: 0xd49a38 },
     dish: { kind: 'ceramic', color: 0xfecb00, rim: 0x005293 },
     mitt: { color: 0x005293, pattern: 0xfecb00 },

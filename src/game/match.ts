@@ -602,7 +602,7 @@ export class Match {
               f.meter = Math.min(MAX_METER, f.meter + meter * 0.6);
               opp.stamina = Math.max(0, opp.stamina - stam);
               f.stamina = Math.min(MAX_STAMINA, f.stamina + stam);
-              this.emit({ t: 'fxText', x: opp.x, y: opp.y + 2.2, text: 'HIT MED PENGARNA!', color: '#fecb00' });
+              this.emit({ t: 'fxText', x: opp.x, y: opp.y + 2.2, text: 'HIT MED JULSTÄMNINGEN!', color: '#fecb00' });
             }
           }
         }
