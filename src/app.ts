@@ -17,7 +17,7 @@ import { Stage } from './render/stage';
 import { clearBanner, esc, portrait, showBanner, statBar } from './ui/dom';
 import { Hud } from './ui/hud';
 
-type Screen = 'title' | 'howto' | 'settings' | 'select' | 'arena' | 'ladder' | 'challenger' | 'fight' | 'pause' | 'result' | 'unlock' | 'ending';
+type Screen = 'title' | 'cup' | 'howto' | 'settings' | 'select' | 'arena' | 'ladder' | 'challenger' | 'fight' | 'pause' | 'result' | 'unlock' | 'ending';
 type Mode = 'solo' | 'versus' | 'demo';
 type Cup = 'joulu' | 'parhain';
 const CUP_NAME: Record<Cup, string> = { joulu: 'Joululaatikko-cup', parhain: 'Laatikoista parhain -cup' };
@@ -647,9 +647,8 @@ export class Game {
       <div class="screen" style="justify-content:space-between;padding:6vh 0 5vh">
         <div class="logo"><div class="l1">LAATIKOISTA PARHAIN</div><div class="l2">II</div><div class="sub">Joulupöydän suurin taistelu jatkuu</div></div>
         <div style="flex:1"></div>
-        <div class="menu title-menu ${this.bestCupOpen() ? 'five' : ''}">
+        <div class="menu title-menu">
           <button>Yksinpeli</button>
-          ${this.bestCupOpen() ? '<button class="gold">Laatikoista parhain -cup</button>' : ''}
           <button>Kaksinpeli</button>
           <button>Ohjeet</button>
           <button>Asetukset</button>
@@ -659,10 +658,40 @@ export class Game {
         <div class="corner">♪ Sylvian joululaulu</div>
       </div>`, null);
     const btns = [...el.querySelectorAll<HTMLElement>('.menu button')];
-    const actions: (() => void)[] = [() => this.showSelect('solo', 'joulu')];
-    if (this.bestCupOpen()) actions.push(() => this.showSelect('solo', 'parhain'));
-    actions.push(() => this.showSelect('versus'), () => this.showHowto(), () => this.showSettings());
+    const actions = [() => this.showCupSelect(), () => this.showSelect('versus'), () => this.showHowto(), () => this.showSettings()];
     this.keyHandler = this.bindMenu(btns, (i) => actions[i](), undefined, 0, true);
+  }
+
+  /** Yksinpelin cupin valinta. Laatikoista parhain -cup on lukossa, kunnes kaikki laatikot on avattu. */
+  private showCupSelect(): void {
+    const open = this.bestCupOpen();
+    const have = this.unlockedSet().size;
+    const trophies = (kind: 'hat' | 'crown') => (kind === 'hat' ? save.hats : save.crowns).length;
+    const el = this.setScreen('cup', `
+      <div class="screen dim">
+        <div class="select-title">Yksinpeli – valitse cup</div>
+        <div class="cup-list">
+          <button class="cup-card">
+            <div class="cup-ico">🎅</div>
+            <b>Joululaatikko-cup</b>
+            <p>Peruslaatikot ja Rusinaruhtinas – ja ehkä joku yllättäjä. Voittaja saa tonttulakin.</p>
+            <small>Tonttulakkeja: ${trophies('hat')}/${ROSTER.length}</small>
+          </button>
+          <button class="cup-card ${open ? 'gold' : 'locked'}">
+            <div class="cup-ico">${open ? '👑' : '🔒'}</div>
+            <b>Laatikoista parhain&nbsp;-cup</b>
+            <p>${open ? 'Kaikki muut laatikot peräkkäin. Voittaja saa kruunun.' : 'Avautuu, kun kaikki laatikot on avattu.'}</p>
+            <small>${open ? `Kruunuja: ${trophies('crown')}/${ROSTER.length}` : `Laatikoita avattu ${have}/${ROSTER.length}`}</small>
+          </button>
+        </div>
+        <div class="hint"><kbd>←</kbd><kbd>→</kbd> valitse · <kbd>Enter</kbd> vahvista · <kbd>Esc</kbd> takaisin</div>
+      </div>`, null);
+    const btns = [...el.querySelectorAll<HTMLElement>('.cup-card')];
+    this.keyHandler = this.bindMenu(btns, (i) => {
+      if (i === 0) this.showSelect('solo', 'joulu');
+      else if (open) this.showSelect('solo', 'parhain');
+      else sfx.menuBack();
+    }, () => this.showTitle(), this.cup === 'parhain' && open ? 1 : 0, true);
   }
 
   private showHowto(): void {
@@ -904,7 +933,8 @@ export class Game {
       if (code === 'Escape') {
         sfx.menuBack();
         this.clearPreviews();
-        this.showTitle();
+        if (versus) this.showTitle();
+        else this.showCupSelect();
         return;
       }
       if (!versus) {

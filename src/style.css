@@ -160,8 +160,16 @@ html, body {
 .ladder.long .rung.cur { transform: scale(1.04); }
 .card .trophy { position: absolute; top: -12px; right: -6px; font-style: normal; font-size: 22px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
 .title-menu button.gold { color: var(--gold); }
-.title-menu.five { flex-wrap: nowrap; gap: 10px; }
-.title-menu.five button { min-width: 0; padding: 12px 16px; font-size: clamp(13px, 1.55vw, 21px); white-space: nowrap; }
+.cup-list { display: flex; gap: 3vw; justify-content: center; margin: 4vh 0 3vh; }
+.cup-card { width: clamp(220px, 26vw, 340px); padding: 22px 20px 18px; border-radius: 20px; text-align: center; cursor: pointer; color: var(--cream);
+  background: rgba(30, 12, 6, 0.88); border: 3px solid rgba(255, 211, 90, 0.3); font: inherit; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; }
+.cup-card.sel, .cup-card:hover { border-color: var(--gold); transform: translateY(-6px) scale(1.04); box-shadow: 0 0 26px rgba(255, 211, 90, 0.5); }
+.cup-card .cup-ico { font-size: 54px; line-height: 1.1; }
+.cup-card b { display: block; font: 900 clamp(18px, 1.9vw, 26px) var(--head); margin: 8px 0; }
+.cup-card.gold b { color: var(--gold); }
+.cup-card p { font-size: 15px; line-height: 1.35; margin: 0 0 10px; }
+.cup-card small { opacity: 0.7; font-size: 13px; }
+.cup-card.locked { filter: grayscale(0.8) brightness(0.65); }
 .rung .lbl { margin-left: auto; font: 900 12px var(--head); color: var(--gold); }
 .vs { font: 900 clamp(60px, 9vw, 120px) var(--head); color: var(--red); -webkit-text-stroke: 3px var(--cream); animation: pop 0.6s; filter: drop-shadow(0 6px 0 #3a1406); }
 
