@@ -692,7 +692,7 @@ export class Game {
         <p><b>Mehevyys</b> kuluu lyönneistä, hypyistä ja puolustamisesta. Kuiva laatikko lyö puolella teholla – ja jos mehevyys loppuu kesken torjunnan, puolustus lässähtää.</p>
         <p><b>Joulumieli</b> kertyy osumista ja torjunnoista. Täysi mittari vapauttaa laatikon oman erikoisiskun.</p>
         <p><b>Erikoislyönti</b> on jokaisen laatikon toinen erikoisisku. Se vie kolmanneksen Joulumielestä – Joulumielipalkin jakoviivat näyttävät, montako lyöntiä on käytettävissä. Täysi mittari kannattaa ehkä säästää erikoisiskuun.</p>
-        <p>Ottelut ratkaistaan kahdella voitetulla erällä. Joululaatikko-cupissa kohtaat perulaatikot, Rusinaruhtinaan ja finaalissa Bataattilaatikon – ja matkalla voi ilmaantua salaisia haastajia. Cupin voittaja saa tonttulakin. Kun kaikki laatikot on avattu, avautuu Laatikoista parhain -cup, jonka palkintona on kruunu.</p>
+        <p>Ottelut ratkaistaan kahdella voitetulla erällä. Joululaatikko-cupissa kohtaat peruslaatikot, Rusinaruhtinaan ja finaalissa Bataattilaatikon – ja matkalla voi ilmaantua salaisia haastajia. Cupin voittaja saa tonttulakin. Kun kaikki laatikot on avattu, avautuu Laatikoista parhain -cup, jonka palkintona on kruunu.</p>
         <div class="row" style="margin-top:16px"><button class="btn">Takaisin</button></div>
       </div></div>`, null);
     this.keyHandler = this.bindMenu([el.querySelector<HTMLElement>('.btn')!], back, back);
@@ -963,7 +963,7 @@ export class Game {
   // ───────────────────────── tikapuut ─────────────────────────
 
   /**
-   * Joululaatikko-cup: perulaatikot (paitsi oma), sitten Maksalaatikko ja finaalissa Bataattilaatikko.
+   * Joululaatikko-cup: peruslaatikot (paitsi oma), sitten Maksalaatikko ja finaalissa Bataattilaatikko.
    * Laatikoista parhain -cup: kaikki muut laatikot, lopussa Maksa ja Bataatti.
    */
   private beginLadder(player: CharId, cup: Cup = 'joulu'): void {

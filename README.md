@@ -15,7 +15,7 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
 
 ## Pelattavaa
 
-- **Joululaatikko-cup (yksinpeli):** ensin perulaatikot Lanttu, Peruna ja Porkkana (paitsi oma laatikko), sitten pomo
+- **Joululaatikko-cup (yksinpeli):** ensin peruslaatikot Lanttu, Peruna ja Porkkana (paitsi oma laatikko), sitten pomo
   Rusinaruhtinas Maksalaatikko ja finaalissa Bataattilaatikko, joka haastaa Maksan kukistajan. Cupin voittaja saa pysyvän
   tonttulakin. Voitetut haastajat ja pomo avautuvat pelattaviksi (tallentuu selaimeen). Häviön jälkeen voi yrittää uudelleen,
   ja salaisen haastajan voi ohittaa.
