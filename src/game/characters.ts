@@ -18,6 +18,8 @@ export interface CharDef {
   jump: number;
   /** Mehevyyden palautumisnopeus 1–10 */
   juice: number;
+  /** torjunta 1–10: vähentää omaa Mehevyyden menetystä torjuessa ja kuluttaa hyökkääjää */
+  guard: number;
   hp: number;
   special: { kind: SpecialKind; name: string; desc: string };
   garnish: Garnish;
@@ -39,7 +41,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     food: { base: 0xd9861a, light: 0xeeac4c, dark: 0xa64a0c, crust: 0x8a3a10 },
     dish: { kind: 'enamel', color: 0xf3f1ea, rim: 0x2a4f9e },
     mitt: { color: 0xc8202a, pattern: 0xffffff },
-    power: 9, speed: 5, jump: 4, juice: 4, hp: 124,
+    power: 9, speed: 5, jump: 4, juice: 4, guard: 5, hp: 124,
     special: { kind: 'quake', name: 'Lanttumaanjäristys', desc: 'Loikka ja jysähdys, joka lähettää shokkiaallon pitkin pöytää.' },
     garnish: 'crumbs',
     intro: ['Lanttu ei kumarra ketään.', 'Minä olin täällä ensin.'],
@@ -54,7 +56,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     food: { base: 0xe9b968, light: 0xf8dca4, dark: 0xb9802f, crust: 0x9a5a1c },
     dish: { kind: 'glass', color: 0xcfe6ee, rim: 0x9cc3d0 },
     mitt: { color: 0x2e7d32, pattern: 0xf2e5b5 },
-    power: 6, speed: 5, jump: 6, juice: 7, hp: 120,
+    power: 6, speed: 5, jump: 6, juice: 7, guard: 8, hp: 120,
     special: { kind: 'rush', name: 'Imelletty rynnäkkö', desc: 'Panssaroitu syöksy, jota ei pysäytä mikään.' },
     garnish: 'butter',
     intro: ['Kuusi tuntia uunissa. Olen valmis.', 'Makeutta ja sisua.'],
@@ -69,7 +71,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     food: { base: 0xf2762a, light: 0xffa060, dark: 0xc4501a, crust: 0x8a3410 },
     dish: { kind: 'ceramic', color: 0xfff6e8, rim: 0xe2531c },
     mitt: { color: 0xffc107, pattern: 0x6d4c41 },
-    power: 5, speed: 9, jump: 9, juice: 6, hp: 102,
+    power: 5, speed: 9, jump: 9, juice: 6, guard: 3, hp: 102,
     special: { kind: 'rockets', name: 'Porkkanaraketit', desc: 'Kolmen porkkanatikun sarja suoraan naamaan.' },
     garnish: 'carrot',
     intro: ['Yritä pysyä perässä!', 'Riisiä, porkkanaa ja raivoa.'],
@@ -84,7 +86,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     food: { base: 0xf58a2a, light: 0xffb870, dark: 0xc8601a, crust: 0x6e3a14 },
     dish: { kind: 'terracotta', color: 0xb5562e, rim: 0x8e3d1d },
     mitt: { color: 0x7b1fa2, pattern: 0xffd54f },
-    power: 7, speed: 7, jump: 7, juice: 6, hp: 110,
+    power: 7, speed: 7, jump: 7, juice: 6, guard: 5, hp: 110,
     special: { kind: 'fireball', name: 'Tulinen bataatti', desc: 'Hehkuva bataattipallo, joka kaataa kenet tahansa.' },
     garnish: 'pecan',
     unlock: 'challenger',
@@ -100,7 +102,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     food: { base: 0xf2c75c, light: 0xffe08a, dark: 0xc08f2c, crust: 0xb06a1a },
     dish: { kind: 'foil', color: 0xc9ccd1, rim: 0xe5e8ec },
     mitt: { color: 0x37474f, pattern: 0xff7043 },
-    power: 7, speed: 6, jump: 5, juice: 5, hp: 122,
+    power: 7, speed: 6, jump: 5, juice: 5, guard: 6, hp: 122,
     special: { kind: 'tornado', name: 'Makaronimyrsky', desc: 'Pyörivä makaronipyörre, joka iskee monta kertaa.' },
     garnish: 'macaroni',
     unlock: 'secret',
@@ -117,7 +119,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     food: { base: 0xecd9a6, light: 0xfbf0cf, dark: 0x7a4428, crust: 0xc8903e },
     dish: { kind: 'ceramic', color: 0x2f5d8a, rim: 0xf2efe6 },
     mitt: { color: 0x5d4037, pattern: 0xffcc80 },
-    power: 8, speed: 4, jump: 4, juice: 4, hp: 125,
+    power: 8, speed: 4, jump: 4, juice: 4, guard: 6, hp: 125,
     special: { kind: 'mash', name: 'Soseläjäys', desc: 'Kaareva kauhallinen kuumaa sosetta, joka liimaa vastustajan hitaaksi.' },
     garnish: 'mash',
     unlock: 'secret',
@@ -134,7 +136,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     food: { base: 0xb38b40, light: 0xd9bf72, dark: 0x6b5a24, crust: 0x5a3814 },
     dish: { kind: 'enamel', color: 0xf2e8cc, rim: 0x2e7d32 },
     mitt: { color: 0x6b8e23, pattern: 0xffffff },
-    power: 6, speed: 6, jump: 6, juice: 7, hp: 108,
+    power: 6, speed: 6, jump: 6, juice: 7, guard: 7, hp: 108,
     special: { kind: 'cloud', name: 'Kaalipilvi', desc: 'Leijuva katkupilvi, jonka sisällä kestävyys ja Mehevyys valuvat.' },
     garnish: 'cabbage',
     unlock: 'secret',
@@ -151,7 +153,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     food: { base: 0x6b3a2a, light: 0x8f5440, dark: 0x40211a, crust: 0x2b140e },
     dish: { kind: 'iron', color: 0x2c2c30, rim: 0x47474d },
     mitt: { color: 0x8b0000, pattern: 0xffd700 },
-    power: 8, speed: 4, jump: 5, juice: 3, hp: 132,
+    power: 8, speed: 4, jump: 5, juice: 3, guard: 7, hp: 132,
     special: { kind: 'raisins', name: 'Rusinasade', desc: 'Taivaalta sataa kovia, kiukkuisia rusinoita.' },
     garnish: 'raisins',
     unlock: 'boss',
@@ -175,5 +177,9 @@ export function derived(def: CharDef) {
     /** Mehevyyttä sekunnissa palautuessa ja tauko ennen palautumista (ruutua) */
     juiceRegen: 28 + def.juice * 2.2,
     juiceDelay: Math.round(38 - def.juice * 1.2),
+    /** torjujan Mehevyyden menetyksen kerroin (5 -> 1,0) */
+    guardCost: 1.35 - def.guard * 0.07,
+    /** hyökkääjän Mehevyyden menetys torjutusta lähi-iskusta, kerroin vahingosta */
+    guardDrain: def.guard * 0.09,
   };
 }

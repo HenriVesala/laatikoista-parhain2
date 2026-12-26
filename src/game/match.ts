@@ -299,7 +299,8 @@ export class Match {
     const ai = att.side, vi = def.side;
     if (blocking) {
       def.hp = Math.max(1, def.hp - h.dmg * 0.12 * att.dmgScale);
-      def.stamina -= h.dmg * 2.1;
+      def.stamina -= h.dmg * 2.1 * def.stats.guardCost;
+      if (h.kind === 'light' || h.kind === 'heavy') att.stamina = Math.max(0, att.stamina - h.dmg * def.stats.guardDrain);
       def.vx = dir * h.kb * 0.6;
       def.gainMeter(h.dmg * 0.4);
       att.gainMeter(h.dmg * 0.25);
