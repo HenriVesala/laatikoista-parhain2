@@ -207,8 +207,8 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     special2: { kind: 'taunt', name: 'Härnäys', desc: 'Ilkeä huuto lentää vastustajaa kohti. Kiusattu ei palaudu Mehevyyttä eikä torju kunnolla neljään sekuntiin – sanat sattuvat torjuttunakin. Yli voi hypätä.' },
     garnish: 'jansson',
     unlock: 'secret',
-    hint: '???',
-    intro: ['Kas, uusi tulokas. Ruokarahat tänne, niin kukaan ei satu.', 'Mitä sinä tuijotat?', 'Tämä on minun pöytäni.'],
+    hint: 'Häviä ottelun ensimmäinen erä, mutta voita ottelu',
+    intro: ['Ai sinä nousit takaisin? Kohta et nouse.', 'Mitä sinä tuijotat?', 'Tämä on minun pöytäni.'],
     win: ['Hä-hää! Huomenna uudestaan.', 'Itke äidillesi, perunanpala.', 'Tack för maten!'],
   },
   maksa: {

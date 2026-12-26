@@ -103,6 +103,9 @@ export class Game {
   private flawlessStreak = 0;
   /** pelaajan torjunnat tässä ottelussa (Silakan ehto) */
   private blocksThisMatch = 0;
+  /** erät tässä ottelussa ja hävisikö pelaaja ensimmäisen (Janssonin ehto) */
+  private roundsThisMatch = 0;
+  private lostFirstRound = false;
   private vsArena: ArenaId | 'random' = 'random';
   private resultTimer = 0;
 
@@ -414,6 +417,7 @@ export class Game {
         break;
       case 'roundOver':
         if (!demo && this.mode === 'solo' && e.winner === 0 && m.f[0].hp >= m.f[0].maxHp * 0.9) this.triggerSecret('kaali');
+        if (!demo && this.roundsThisMatch++ === 0) this.lostFirstRound = e.winner === 1;
         if (e.winner !== -1) {
           this.stage.winnerX = m.f[e.winner].x;
           this.stage.setMode('victory');
@@ -597,6 +601,12 @@ export class Game {
     };
   }
 
+  /** Laatikoista parhain -cup näytetään vasta, kun jokin muu kuin Joululaatikko-cupin laatikko on avattu. */
+  private bestCupVisible(): boolean {
+    const jouluCup: CharId[] = [...BASE_ROSTER, 'maksa', 'bataatti'];
+    return [...this.unlockedSet()].some((id) => !jouluCup.includes(id));
+  }
+
   /** Laatikoista parhain -cup avautuu, kun kaikki laatikot on avattu. */
   private bestCupOpen(): boolean {
     return this.unlockedSet().size >= ROSTER.length;
@@ -660,7 +670,7 @@ export class Game {
         <div class="corner">♪ Sylvian joululaulu</div>
       </div>`, null);
     const btns = [...el.querySelectorAll<HTMLElement>('.menu button')];
-    const actions = [() => this.showCupSelect(), () => this.showSelect('versus'), () => this.showHowto(), () => this.showSettings()];
+    const actions = [() => (this.bestCupVisible() ? this.showCupSelect() : this.showSelect('solo', 'joulu')), () => this.showSelect('versus'), () => this.showHowto(), () => this.showSettings()];
     this.keyHandler = this.bindMenu(btns, (i) => actions[i](), undefined, 0, true);
   }
 
@@ -935,7 +945,7 @@ export class Game {
       if (code === 'Escape') {
         sfx.menuBack();
         this.clearPreviews();
-        if (versus) this.showTitle();
+        if (versus || !this.bestCupVisible()) this.showTitle();
         else this.showCupSelect();
         return;
       }
@@ -1137,6 +1147,8 @@ export class Game {
     this.clearPreviews();
     this.loadArena(cfg.arena);
     this.blocksThisMatch = 0;
+    this.roundsThisMatch = 0;
+    this.lostFirstRound = false;
     this.match = new Match({ p1: cfg.p1, p2: cfg.p2, bossSide: cfg.boss ? 1 : undefined, shadowSide: cfg.shadow ? 1 : undefined });
     this.createViews();
     this.ais = [cfg.cpu[0] ? new AI(cfg.levels[0]) : null, cfg.cpu[1] ? new AI(cfg.levels[1]) : null];
@@ -1232,6 +1244,8 @@ export class Game {
       const newly = rung.challenger || rung.boss ? unlock(rung.id) : false;
       this.flawlessStreak = m.f[1].wins === 0 ? this.flawlessStreak + 1 : 0;
       if (this.flawlessStreak >= 3) this.triggerSecret('makaroni');
+      // nousit kiusattuna: kiusaaja ei siedä sitä
+      if (this.lostFirstRound) this.triggerSecret('jansson');
       // finaalin jälkeen ei enää uusia haastajia: cup päättyy
       if (rung.final) this.secretPending = [];
       const secrets = this.insertSecrets();

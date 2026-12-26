@@ -22,7 +22,8 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
 - **Salaiset haastajat** ilmestyvät cupiin seuraavaksi otteluksi, kerran pelikertaa kohden:
   Kaalilaatikko, kun voitat erän alle 10 %:n vahingoilla, Liha-perunasoselaatikko, kun tyrmäät
   vastustajan erikoisiskulla, Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää,
-  Punajuurilaatikko, kun teet 6 osuman sarjan, ja Silakkalaatikko, kun torjut 10 iskua yhdessä ottelussa.
+  Punajuurilaatikko, kun teet 6 osuman sarjan, Silakkalaatikko, kun torjut 10 iskua yhdessä ottelussa, ja Janssonin laatikko
+  (kiusaaja), kun häviät ottelun ensimmäisen erän mutta voitat ottelun.
 - **Laatikoista parhain -cup** avautuu päävalikkoon, kun kaikki laatikot on avattu: kaikki muut kymmenen laatikkoa
   peräkkäin, lopussa Maksa ja Bataatti. Voittaja saa pysyvän kruunun (kruunu korvaa tonttulakin).
 - **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
