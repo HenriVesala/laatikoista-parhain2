@@ -246,3 +246,14 @@ html, body {
   .hp { height: 18px; }
   .timer { width: 56px; height: 56px; font-size: 22px; }
 }
+
+/* aloitusruutu, kun selain estää automaattisen äänen */
+#splash {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 32vh; z-index: 30; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, transparent, rgba(20, 8, 4, 0.92) 45%);
+  transition: opacity 0.45s;
+}
+#splash .press { font-size: clamp(22px, 3vw, 34px); margin: 0; }
+#splash .hint { margin-top: 10px; }
+#splash.out { opacity: 0; pointer-events: none; }

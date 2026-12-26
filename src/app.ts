@@ -98,14 +98,48 @@ export class Game {
     this.stage.scene.add(this.fx.group);
     audio.setVolumes(save.musicVol, save.sfxVol);
     audio.setMuted(params.mute);
-    onKey((code) => this.onKey(code));
-    const unlockAudio = () => {
-      if (params.mute) return;
-      audio.ensure();
+    // Aloitusruudun painallus avaa äänet eikä valitse valikosta mitään (capture ennen muita kuuntelijoita)
+    const gesture = (e: Event) => {
+      if (!params.mute) audio.ensure();
+      if (this.splash) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        this.hideSplash();
+      }
     };
-    window.addEventListener('keydown', unlockAudio);
-    window.addEventListener('pointerdown', unlockAudio);
+    window.addEventListener('keydown', gesture, true);
+    window.addEventListener('pointerdown', gesture, true);
+    onKey((code) => this.onKey(code));
     this.exposeDebug();
+  }
+
+  private splash: HTMLElement | null = null;
+
+  /** Yritetään soittaa heti; jos selain estää, näytetään "paina mitä tahansa" -ruutu. */
+  private tryAutoplay(): void {
+    if (params.mute) return;
+    audio.ensure();
+    const ctx = audio.ctx;
+    if (!ctx) return;
+    // jotkin selaimet päästävät resume():n läpi ilman elettä (esim. sallitut sivustot)
+    void ctx.resume().catch(() => undefined);
+    setTimeout(() => {
+      if ((ctx.state === 'running' && params.debug !== 'splash') || this.screen !== 'title') return;
+      const el = document.createElement('div');
+      el.id = 'splash';
+      el.innerHTML = `<div class="press">Paina mitä tahansa näppäintä tai klikkaa</div><div class="hint">♪ ja joulumusiikki alkaa</div>`;
+      document.body.appendChild(el);
+      this.splash = el;
+    }, 250);
+  }
+
+  private hideSplash(): void {
+    const el = this.splash;
+    if (!el) return;
+    this.splash = null;
+    sfx.bell();
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 500);
   }
 
   // ───────────────────────── käynnistys ─────────────────────────
@@ -132,6 +166,7 @@ export class Game {
     } else this.showTitle();
 
     requestAnimationFrame((t) => this.frame(t));
+    this.tryAutoplay();
     if (params.advance > 0) for (let i = 0; i < params.advance; i++) this.stepMatch();
     setTimeout(() => {
       const l = document.getElementById('loading');
@@ -439,6 +474,11 @@ export class Game {
   }
 
   private onKey(code: string): void {
+    if (this.splash) {
+      if (!params.mute) audio.ensure();
+      this.hideSplash();
+      return;
+    }
     if (!this.keyHandler) {
       if (this.screen === 'fight' && (code === 'Escape' || code === 'KeyP')) this.togglePause();
       return;

@@ -16,6 +16,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--sw') { o.gpu = false; continue; }
+    if (a === '--noautoplay') { o.noautoplay = true; continue; }
     if (a.startsWith('--')) {
       const k = a.slice(2), v = argv[++i];
       if (k === 'port' || k === 'wait') o[k] = Number(v);
@@ -56,7 +57,7 @@ const [w, h] = opt.size.split('x').map(Number);
 fs.mkdirSync(path.resolve(root, opt.out), { recursive: true });
 const server = await createServer({ root, server: { port: opt.port, strictPort: true }, logLevel: 'error' });
 await server.listen();
-const args = opt.gpu ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] : ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'];
+const args = opt.gpu ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', opt.noautoplay ? '--autoplay-policy=user-gesture-required' : '--autoplay-policy=no-user-gesture-required'] : ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'];
 const browser = await chromium.launch({ executablePath: findChromium(), headless: true, args });
 try {
   for (const qs of opt.qs) {
