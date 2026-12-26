@@ -674,13 +674,13 @@ export class Game {
           <button class="cup-card">
             <div class="cup-ico">🎅</div>
             <b>Joululaatikko-cup</b>
-            <p>Peruslaatikot ja Rusinaruhtinas – ja ehkä joku yllättäjä. Voittaja saa tonttulakin.</p>
+            <p>Taistelu joulupöydän kuninkuudesta.</p>
             <small>Tonttulakkeja: ${trophies('hat')}/${ROSTER.length}</small>
           </button>
           <button class="cup-card ${open ? 'gold' : 'locked'}">
             <div class="cup-ico">${open ? '👑' : '🔒'}</div>
             <b>Laatikoista parhain&nbsp;-cup</b>
-            <p>${open ? 'Kaikki muut laatikot peräkkäin. Voittaja saa kruunun.' : 'Avautuu, kun kaikki laatikot on avattu.'}</p>
+            <p>${open ? 'Taistelu laatikoiden ikuisesta kunniasta.' : 'Avautuu, kun kaikki laatikot on avattu.'}</p>
             <small>${open ? `Kruunuja: ${trophies('crown')}/${ROSTER.length}` : `Laatikoita avattu ${have}/${ROSTER.length}`}</small>
           </button>
         </div>
