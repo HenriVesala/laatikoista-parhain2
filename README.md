@@ -88,5 +88,9 @@ node scripts/shot.mjs --port 5201 --out shots "scene=fight&p1=lanttu&p2=maksa&ar
 URL-parametrit: `scene=title|select|fight|ending|howto|settings`, `p1`, `p2`, `arena=poyta|uuni|piha`,
 `cpu2=1` (molemmat tekoälyä), `q=low|med|high`, `mute=1`, `unlock=all`.
 
+`python3 scripts/check-stats.py` tarkistaa tilastosäännöt: jokaisella tilastolla on yksi ykkönen, kukaan ei johda
+kahdessa, jokainen laatikko on jokaista toista selvästi parempi jossakin, haastajien tilastot vaihtelevat enemmän
+kuin aloituslaatikoiden, ja Maksalaatikko on kaikessa selvästi keskiarvon yläpuolella olematta missään paras.
+
 Selaimen konsolissa `__game.state()` näyttää tilan, ja `__game.sim('lanttu','maksa',3,3)` ajaa kokonaisen
 tekoälyottelun ilman grafiikkaa ja palauttaa tilastot.

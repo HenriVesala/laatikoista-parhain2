@@ -383,7 +383,7 @@ export class Match {
         }
         if (t > 10 && f.grounded) {
           for (const d of [-1, 1]) {
-            this.spawn({ owner: side, kind: 'shockwave', x: f.x + d * 0.8, y: 0.15, vx: d * 9.5, vy: 0, gravity: 0, r: 0.45, dmg: 15, kb: 4, knockdown: true, life: 90 });
+            this.spawn({ owner: side, kind: 'shockwave', x: f.x + d * 0.8, y: 0.15, vx: d * 9.5, vy: 0, gravity: 0, r: 0.45, dmg: 17, kb: 4, knockdown: true, life: 90 });
           }
           this.emit({ t: 'shake', amount: 0.45 });
           f.setState('recover');
@@ -420,7 +420,7 @@ export class Match {
       }
       case 'fireball': {
         if (t === 16) {
-          this.spawn({ owner: side, kind: 'fireball', x: f.x + f.facing * 0.9, y: 0.85, vx: f.facing * 7.5, vy: 0, gravity: 0, r: 0.5, dmg: 19, kb: 7, knockdown: true, life: 140 });
+          this.spawn({ owner: side, kind: 'fireball', x: f.x + f.facing * 0.9, y: 0.85, vx: f.facing * 7.5, vy: 0, gravity: 0, r: 0.5, dmg: 25, kb: 7, knockdown: true, life: 140 });
         }
         if (t >= 38) f.setState('idle');
         break;
@@ -457,7 +457,7 @@ export class Match {
       }
       case 'cloud': {
         if (t === 16) {
-          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 1.15, kb: 0, knockdown: false, life: 300 });
+          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 1.8, kb: 0, knockdown: false, life: 300 });
         }
         if (t >= 34) f.setState('idle');
         break;
@@ -467,7 +467,7 @@ export class Match {
           for (let i = 0; i < 9; i++) {
             this.spawn({
               owner: side, kind: 'raisin', x: opp.x + (i - 4) * 0.42 + (Math.random() - 0.5) * 0.3,
-              y: 6.5 + i * 0.55 + Math.random() * 0.6, vx: 0, vy: -2, gravity: 16, r: 0.22, dmg: 4, kb: 1.2, knockdown: false, life: 120,
+              y: 6.5 + i * 0.55 + Math.random() * 0.6, vx: 0, vy: -2, gravity: 16, r: 0.22, dmg: 2.5, kb: 1.2, knockdown: false, life: 120,
             });
           }
         }
