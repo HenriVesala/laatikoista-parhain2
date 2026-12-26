@@ -42,7 +42,7 @@ interface Preview {
 const ARENA_ORDER: ArenaId[] = ['poyta', 'uuni', 'piha'];
 const NUM_WORDS = ['nolla', 'yksi', 'kaksi', 'kolme', 'neljä', 'viisi', 'kuusi'];
 
-const SOLO_HINT = '<kbd>←</kbd><kbd>→</kbd> liiku · <kbd>↑</kbd> hyppää · <kbd>↓</kbd> puolusta · <kbd>Z</kbd> lyönti · <kbd>X</kbd> raskas · <kbd>C</kbd> erikoisisku · <kbd>↓</kbd>+<kbd>C</kbd> mehevyysisku · ilmassa <kbd>X</kbd> = päällehyppy';
+const SOLO_HINT = '<kbd>←</kbd><kbd>→</kbd> liiku · <kbd>↑</kbd> hyppää · <kbd>↓</kbd> puolusta · <kbd>Z</kbd> lyönti · <kbd>X</kbd> raskas · <kbd>C</kbd> mehevyysisku · <kbd>↓</kbd>+<kbd>C</kbd> erikoisisku · ilmassa <kbd>X</kbd> = päällehyppy';
 const VS_HINT = 'P1: <kbd>WASD</kbd> + <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd> &nbsp;·&nbsp; P2: <kbd>nuolet</kbd> + <kbd>,</kbd><kbd>.</kbd><kbd>-</kbd>';
 
 function shuffle<T>(a: T[]): T[] {
@@ -653,8 +653,8 @@ export class Game {
           <tr><td>Kevyt lyönti</td><td><kbd>Z</kbd>, <kbd>F</kbd> tai <kbd>J</kbd> – vuorotellen kummallakin patakintaalla</td></tr>
           <tr><td>Raskas tuplanyrkki</td><td><kbd>X</kbd>, <kbd>G</kbd> tai <kbd>K</kbd></td></tr>
           <tr><td>Päällehyppy</td><td>raskas lyönti ilmassa – ei voi torjua, korkeampi hyppy = kovempi isku</td></tr>
-          <tr><td>Erikoisisku</td><td><kbd>C</kbd>, <kbd>H</kbd> tai <kbd>L</kbd> kun Joulumieli on täynnä</td></tr>
-          <tr><td>Mehevyysisku</td><td>puolustus + erikois (<kbd>↓</kbd>+<kbd>C</kbd>), vie puolet Mehevyydestä</td></tr>
+          <tr><td>Mehevyysisku</td><td><kbd>C</kbd>, <kbd>H</kbd> tai <kbd>L</kbd>, vie puolet Mehevyydestä</td></tr>
+          <tr><td>Erikoisisku</td><td>puolustus + erikois (<kbd>↓</kbd>+<kbd>C</kbd>) kun Joulumieli on täynnä</td></tr>
           <tr><td>Tauko</td><td><kbd>Esc</kbd> tai <kbd>P</kbd></td></tr>
         </table>
         <h3>Kaksinpeli</h3>
@@ -818,8 +818,8 @@ export class Game {
           ? `<div class="who">${versus ? `PELAAJA ${p + 1}` : 'LUKITTU'}</div><h3>???</h3><p>${d.unlock === 'boss' ? 'Kiipeä tikapuiden huipulle ja voita Rusinaruhtinas avataksesi.' : d.unlock === 'secret' ? `Salainen haastaja. Yksinpelissä: ${esc((d.hint ?? '').toLowerCase())}, niin se ilmestyy tikapuille. Voita se, niin saat sen käyttöösi.` : 'Tämä laatikko ilmestyy yksinpelin tikapuille haastajaksi. Voita se, niin saat sen käyttöösi.'}</p>`
           : `<div class="who">${versus ? `PELAAJA ${p + 1}` : d.tag.toUpperCase()}</div><h3>${esc(d.name)}</h3><div class="ep">${esc(d.epithet)}</div><p>${esc(d.desc)}</p>
             ${statBar('Voima', d.power)}${statBar('Nopeus', d.speed)}${statBar('Hyppy', d.jump)}${statBar('Mehevyys', d.juice)}${statBar('Torjunta', d.guard)}${statBar('Kestävyys', d.hp, 140)}
-            <div class="special"><b>${esc(d.special.name)}</b> – ${esc(d.special.desc)}</div>
-            <div class="special s2"><b>${esc(d.special2.name)}</b> <small>(↓ + erikois, ½ Mehevyyttä)</small> – ${esc(d.special2.desc)}</div>
+            <div class="special"><b>${esc(d.special.name)}</b> <small>(↓ + erikois, täysi Joulumieli)</small> – ${esc(d.special.desc)}</div>
+            <div class="special s2"><b>${esc(d.special2.name)}</b> <small>(erikois, ½ Mehevyyttä)</small> – ${esc(d.special2.desc)}</div>
             ${this.confirmed[p] ? '<div class="ready">VALMIS!</div>' : ''}`;
         const x = versus ? (p === 0 ? -1.4 : 1.4) : 0;
         if (lock) {

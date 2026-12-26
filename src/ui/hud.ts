@@ -77,7 +77,7 @@ export class Hud {
       s.jm.style.width = `${(f.meter / MAX_METER) * 100}%`;
       const full = f.meter >= MAX_METER;
       s.jmBox.classList.toggle('full', full);
-      s.jmLbl.innerHTML = full ? '<span class="full-txt">Erikoisisku valmis!</span>' : 'Joulumieli';
+      s.jmLbl.innerHTML = full ? '<span class="full-txt">Erikoisisku valmis! ↓ + erikois</span>' : 'Joulumieli';
       if (this.lastWins[i] !== f.wins) {
         this.lastWins[i] = f.wins;
         s.pips.querySelectorAll('.pip').forEach((p, k) => p.classList.toggle('on', k < f.wins));

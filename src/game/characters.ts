@@ -24,7 +24,7 @@ export interface CharDef {
   guard: number;
   hp: number;
   special: { kind: SpecialKind; name: string; desc: string };
-  /** toinen erikoisisku: ↓ + erikois, maksaa puolet Mehevyydestä */
+  /** mehevyysisku: erikoisnappi yksin, maksaa puolet Mehevyydestä (pääisku on ↓ + erikois) */
   special2: { kind: SpecialKind; name: string; desc: string };
   garnish: Garnish;
   /** miten hahmo avataan */

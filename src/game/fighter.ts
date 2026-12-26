@@ -181,7 +181,20 @@ export class Fighter {
       // käänny vastustajaa kohti
       if (this.grounded) this.facing = opp.x >= this.x ? 1 : -1;
       const dirIn = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
-      if (inp.specialP && inp.block && this.grounded) {
+      // ↓ + erikois: Joulumieli-erikoisisku (täysi mittari)
+      if (inp.specialP && inp.block) {
+        if (this.meter >= MAX_METER) {
+          this.spec2 = false;
+          this.meter = 0;
+          this.specialHits = 0;
+          this.setState('special');
+          this.setExpr('focus', 60);
+          cues.push('special');
+          this.vx = 0;
+          return;
+        }
+      } else if (inp.specialP && this.grounded) {
+        // erikois yksin: mehevyysisku, vie puolet Mehevyydestä
         if (this.stamina >= SPECIAL2_COST) {
           this.stamina -= SPECIAL2_COST;
           this.sinceSpend = 0;
@@ -194,15 +207,6 @@ export class Fighter {
           return;
         }
         cues.push('tired');
-      } else if (inp.specialP && this.meter >= MAX_METER) {
-        this.spec2 = false;
-        this.meter = 0;
-        this.specialHits = 0;
-        this.setState('special');
-        this.setExpr('focus', 60);
-        cues.push('special');
-        this.vx = 0;
-        return;
       }
       if (inp.heavyP) return this.startAttack('heavy', cues);
       if (inp.lightP) return this.startAttack('light', cues);

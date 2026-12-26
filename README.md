@@ -22,7 +22,7 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   vastustajan erikoisiskulla, ja Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää.
 - **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
 - **Kahdeksan laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja kaksi erikoisiskua. Pääisku vaatii täyden
-  Joulumielen, toinen (↓ + erikois) vie puolet Mehevyydestä:
+  Joulumielen ja tehdään puolustus + erikois (↓ + C), mehevyysisku (pelkkä erikois) vie puolet Mehevyydestä:
 
   | Laatikko | Erikoisisku (Joulumieli) | Mehevyysisku (½ Mehevyyttä) |
   |---|---|---|
@@ -51,8 +51,8 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
 | Puolusta | ↓ / S / Välilyönti | S | ↓ |
 | Kevyt lyönti | Z / F / J | F | , (K) |
 | Raskas / päällehyppy ilmassa | X / G / K | G | . (L) |
-| Erikoisisku | C / H / L | H | - (Ö) |
-| Mehevyysisku | ↓ + C | S + H | ↓ + - |
+| Mehevyysisku | C / H / L | H | - (Ö) |
+| Erikoisisku (täysi Joulumieli) | ↓ + C | S + H | ↓ + - |
 | Tauko | Esc / P | | |
 
 Peliohjain: tikku/ristiohjain, A hyppy, X kevyt, Y raskas, B erikois, olkanapit puolustus.

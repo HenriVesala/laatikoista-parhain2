@@ -105,13 +105,14 @@ export class AI {
         kind === 'rush' ? dist < 6 :
         dist < 2.5;
       if (good) {
+        inp.block = true;
         inp.specialP = true;
         this.cooldown = 40;
         return inp;
       }
     }
 
-    // toinen erikoisisku (↓ + erikois), maksaa puolet Mehevyydestä
+    // mehevyysisku (erikois yksin), maksaa puolet Mehevyydestä
     if (me.stamina >= 72 && me.actionable && me.grounded && this.cooldown <= 0 && Math.random() < c.special * 0.04) {
       const k2 = me.def.special2.kind;
       const near = Math.abs(opp.x - me.x) < 2.2;
@@ -124,7 +125,6 @@ export class AI {
         k2 === 'ketchup' ? dist > 1.5 && opp.meter > 40 :
         dist > 1.5;
       if (good) {
-        inp.block = true;
         inp.specialP = true;
         this.cooldown = 50;
         return inp;
