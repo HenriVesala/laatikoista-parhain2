@@ -78,6 +78,10 @@ export class Fighter {
   comboTimer = 0;
   sinceSpend = 99;
   specialHits = 0;
+  /** soseen liimaama: ruutuja jäljellä */
+  slow = 0;
+  /** viimeisin osuman laji, jolla kestävyys laski */
+  lastHitKind = '';
 
   expression: Expression = 'normal';
   exprTimer = 0;
@@ -106,6 +110,8 @@ export class Fighter {
     this.attack = null;
     this.invuln = 0;
     this.armor = false;
+    this.slow = 0;
+    this.lastHitKind = '';
     this.combo = 0;
     this.expression = 'normal';
     this.bruise = 0;
@@ -151,7 +157,7 @@ export class Fighter {
 
   /** Ohjauksen käsittely. Palauttaa tapahtumatunnisteet äänille. */
   control(inp: InputFrame, opp: Fighter, cues: string[]): void {
-    const st = this.stats;
+    const st = this.slow > 0 ? { ...this.stats, walkSpeed: this.stats.walkSpeed * 0.55, jumpVel: this.stats.jumpVel * 0.82 } : this.stats;
     if (this.actionable) {
       // käänny vastustajaa kohti
       if (this.grounded) this.facing = opp.x >= this.x ? 1 : -1;
@@ -315,6 +321,7 @@ export class Fighter {
   tick(): void {
     this.stateTime++;
     if (this.invuln > 0) this.invuln--;
+    if (this.slow > 0) this.slow--;
     if (this.exprTimer > 0 && --this.exprTimer === 0) this.expression = this.hp < this.maxHp * 0.25 ? 'tired' : 'normal';
     if (this.comboTimer > 0 && --this.comboTimer === 0) this.combo = 0;
     this.sinceSpend++;

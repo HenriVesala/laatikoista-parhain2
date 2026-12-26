@@ -1,7 +1,7 @@
-export type CharId = 'lanttu' | 'peruna' | 'porkkana' | 'bataatti' | 'makaroni' | 'maksa';
-export type SpecialKind = 'quake' | 'rush' | 'rockets' | 'fireball' | 'tornado' | 'raisins';
+export type CharId = 'lanttu' | 'peruna' | 'porkkana' | 'bataatti' | 'makaroni' | 'lihaperuna' | 'kaali' | 'maksa';
+export type SpecialKind = 'quake' | 'rush' | 'rockets' | 'fireball' | 'tornado' | 'raisins' | 'mash' | 'cloud';
 export type DishKind = 'enamel' | 'glass' | 'ceramic' | 'terracotta' | 'foil' | 'iron';
-export type Garnish = 'crumbs' | 'butter' | 'carrot' | 'pecan' | 'macaroni' | 'raisins';
+export type Garnish = 'crumbs' | 'butter' | 'carrot' | 'pecan' | 'macaroni' | 'raisins' | 'mash' | 'cabbage';
 
 export interface CharDef {
   id: CharId;
@@ -20,7 +20,9 @@ export interface CharDef {
   special: { kind: SpecialKind; name: string; desc: string };
   garnish: Garnish;
   /** miten hahmo avataan */
-  unlock?: 'challenger' | 'boss';
+  unlock?: 'challenger' | 'boss' | 'secret';
+  /** salaisen haastajan ehto lukitussa kortissa */
+  hint?: string;
   intro: string[];
   win: string[];
 }
@@ -103,6 +105,40 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     intro: ['Joka tiistai minä. Nyt myös jouluna.', 'Ketsuppia, kiitos.'],
     win: ['Arki voittaa aina.', 'Huomenna taas minua.', 'Kukaan ei syö sinua kuitenkaan.'],
   },
+  lihaperuna: {
+    id: 'lihaperuna',
+    name: 'Liha-perunasoselaatikko',
+    epithet: 'Kotiruoan raskassarjalainen',
+    tag: 'Raskas',
+    desc: 'Jauhelihaa pohjalla, paksu perunasosekuori päällä. Liikkuu kuin sunnuntai-iltapäivä, mutta osuessaan liimaa vastustajan paikalleen.',
+    food: { base: 0xecd9a6, light: 0xfbf0cf, dark: 0x7a4428, crust: 0xc8903e },
+    dish: { kind: 'ceramic', color: 0x2f5d8a, rim: 0xf2efe6 },
+    mitt: { color: 0x5d4037, pattern: 0xffcc80 },
+    power: 8, speed: 4, jump: 4, hp: 125,
+    special: { kind: 'mash', name: 'Soseläjäys', desc: 'Kaareva kauhallinen kuumaa sosetta, joka liimaa vastustajan hitaaksi.' },
+    garnish: 'mash',
+    unlock: 'secret',
+    hint: 'Tyrmää vastustaja erikoisiskulla',
+    intro: ['Toit erikoisiskun ruokapöytään? Minä toin kauhan.', 'Kunnon kotiruokaa. Ei mitään hienostelua.'],
+    win: ['Lautanen tyhjäksi.', 'Sose ei päästä irti.', 'Äidin reseptillä.'],
+  },
+  kaali: {
+    id: 'kaali',
+    name: 'Kaalilaatikko',
+    epithet: 'Pistävä perinnevanhus',
+    tag: 'Sitkeä',
+    desc: 'Haudutettu tuntikausia, ja sen kyllä haistaa. Kaalinkatkuinen pilvi kalvaa vastustajan kestävyyttä ja Mehevyyttä.',
+    food: { base: 0xb38b40, light: 0xd9bf72, dark: 0x6b5a24, crust: 0x5a3814 },
+    dish: { kind: 'enamel', color: 0xf2e8cc, rim: 0x2e7d32 },
+    mitt: { color: 0x6b8e23, pattern: 0xffffff },
+    power: 6, speed: 6, jump: 6, hp: 118,
+    special: { kind: 'cloud', name: 'Kaalipilvi', desc: 'Leijuva katkupilvi, jonka sisällä kestävyys ja Mehevyys valuvat.' },
+    garnish: 'cabbage',
+    unlock: 'secret',
+    hint: 'Voita erä alle 10 %:n vahingoilla',
+    intro: ['Tuskin sain naarmua sinulta. Nyt on minun vuoroni.', 'Haistatko sen? Se olen minä.'],
+    win: ['Tuuleta huone.', 'Hapan, mutta voittaja.', 'Puolukkaa kyytipojaksi.'],
+  },
   maksa: {
     id: 'maksa',
     name: 'Maksalaatikko',
@@ -121,7 +157,9 @@ export const CHARACTERS: Record<CharId, CharDef> = {
   },
 };
 
-export const ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana', 'bataatti', 'makaroni', 'maksa'];
+export const ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana', 'bataatti', 'makaroni', 'lihaperuna', 'kaali', 'maksa'];
+/** iskut, joiden tyrmäys lasketaan erikoisiskuksi */
+export const SPECIAL_HIT_KINDS = new Set(['shockwave', 'rush', 'carrot', 'fireball', 'tornado', 'raisin', 'mash', 'cloud']);
 export const BASE_ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana'];
 
 /** Pelilogiikan johdetut arvot näyttöarvoista */

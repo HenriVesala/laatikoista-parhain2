@@ -277,6 +277,53 @@ export class FighterView {
         g.add(jam);
         break;
       }
+      case 'mash': {
+        // pursotettuja perunasosehuippuja, kärjet ruskistuneet
+        const cream = std(0xf7ecc8, { roughness: 0.85 });
+        const brown = std(0xc8863a, { roughness: 0.8 });
+        const peak = new THREE.ConeGeometry(0.11, 0.2, 8);
+        const tip = new THREE.SphereGeometry(0.045, 8, 6);
+        for (let ix = 0; ix < 5; ix++) {
+          for (let iz = 0; iz < 3; iz++) {
+            const m = new THREE.Mesh(peak, cream);
+            const x = (ix - 2) * (FOOD_W - 0.35) / 4 + (r() - 0.5) * 0.05;
+            const z = (iz - 1) * (FOOD_D - 0.35) / 2 + (r() - 0.5) * 0.05;
+            m.position.set(x, top + 0.08, z);
+            m.rotation.y = r() * 3;
+            const t = new THREE.Mesh(tip, brown);
+            t.position.set(x, top + 0.17, z);
+            g.add(m, t);
+          }
+        }
+        const parsley = std(0x2f7d2a, { roughness: 0.7 });
+        const pg = new THREE.BoxGeometry(0.035, 0.015, 0.035);
+        scatter(14, () => {
+          const m = new THREE.Mesh(pg, parsley);
+          m.position.y = top + 0.1 + r() * 0.06;
+          return m;
+        });
+        break;
+      }
+      case 'cabbage': {
+        // haudutettuja kaalinlehtiä ja puolukoita
+        const leafMat = std(0x8fae4a, { roughness: 0.55, side: THREE.DoubleSide });
+        const leafGeo = new THREE.SphereGeometry(0.16, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.35);
+        scatter(9, () => {
+          const m = new THREE.Mesh(leafGeo, leafMat);
+          m.scale.set(1.2, 0.5, 0.8);
+          m.position.y = top - 0.04;
+          return m;
+        });
+        const berry = std(0xc2102a, { roughness: 0.25 });
+        const bg = new THREE.SphereGeometry(0.045, 8, 6);
+        for (let i = 0; i < 12; i++) {
+          const m = new THREE.Mesh(bg, berry);
+          const a = r() * Math.PI * 2, d = r() * 0.16;
+          m.position.set(-0.3 + Math.cos(a) * d, top + 0.03, 0.12 + Math.sin(a) * d);
+          g.add(m);
+        }
+        break;
+      }
     }
     // garnishin y-korjaus: kaikki pinnalla
     g.children.forEach((c) => {
@@ -569,6 +616,18 @@ export class FighterView {
           fH.set(0.6, 1.8, 0.3);
           rH.set(-0.6, 1.8, 0.3);
           spinY = t > 6 ? (t - 6) * 0.35 : 0;
+        } else if (kind === 'cloud') {
+          // katkun lehyttely
+          const w = Math.sin(t * 0.6);
+          fH.set(0.9 + w * 0.3, 1.2 + w * 0.2, 0.4);
+          rH.set(-0.6, 1.5, 0.3);
+          rotZ = -0.08 * w;
+        } else if (kind === 'mash') {
+          // kauha selän takaa yli
+          const k = Math.min(1, t / 18);
+          fH.set(1.0 - Math.cos(k * Math.PI) * 0.1, 1.2 + Math.sin(k * Math.PI) * 0.8, 0.3);
+          rH.set(0.6, 1.0 + Math.sin(k * Math.PI) * 0.6, 0.5);
+          rotZ = t < 18 ? 0.15 : -0.2;
         } else if (kind === 'raisins') {
           fH.set(0.5, 1.95, 0.25);
           rH.set(-0.5, 1.95, 0.25);

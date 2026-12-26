@@ -257,3 +257,6 @@ html, body {
 #splash .press { font-size: clamp(22px, 3vw, 34px); margin: 0; }
 #splash .hint { margin-top: 10px; }
 #splash.out { opacity: 0; pointer-events: none; }
+
+.teaser { margin: 0 0 18px; font: italic 700 clamp(15px, 1.6vw, 20px) var(--body, inherit); color: #c8e070; text-shadow: 0 2px 8px #000; animation: teaser 1.6s ease-in-out infinite alternate; }
+@keyframes teaser { from { opacity: 0.55; } to { opacity: 1; } }

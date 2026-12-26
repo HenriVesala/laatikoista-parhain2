@@ -117,6 +117,16 @@ export const sfx = {
       case 'tornado':
         for (let i = 0; i < 8; i++) noise(0.14, 0.25, 'bandpass', 600 + (i % 2) * 900, 1800, 2, t + i * 0.13);
         break;
+      case 'mash':
+        // kauhan huitaisu ja märkä lennähdys
+        noise(0.35, 0.35, 'bandpass', 500, 1500, 1.2, t + 0.2);
+        tone('sine', 220, 120, 0.25, 0.2, t + 0.3);
+        break;
+      case 'cloud':
+        // matala kupliva pöhähdys
+        for (let i = 0; i < 5; i++) tone('sawtooth', 70 + i * 6, 50, 0.22, 0.12, t + 0.2 + i * 0.07);
+        noise(0.9, 0.25, 'lowpass', 400, 150, 1, t + 0.25);
+        break;
       case 'raisins':
         for (let i = 0; i < 9; i++) tone('sine', 2400, 600, 0.35, 0.05, t + 0.25 + i * 0.05);
         break;
@@ -127,6 +137,21 @@ export const sfx = {
     if (kind === 'fireball') noise(0.5, 0.5, 'lowpass', 1800, 200, 1, now(), 0.3);
     else if (kind === 'raisin') tone('sine', 700 + Math.random() * 300, 200, 0.06, 0.1);
     else if (kind === 'carrot') tone('square', 500, 150, 0.08, 0.1);
+    else if (kind === 'mash') {
+      noise(0.25, 0.5, 'lowpass', 900, 200, 1, now());
+      tone('sine', 160, 70, 0.2, 0.25);
+    }
+  },
+  /** kaalipilven yskähdys */
+  cough() {
+    if (!ok()) return;
+    noise(0.12, 0.18, 'bandpass', 900, 500, 3, now());
+  },
+  /** sose liimaa */
+  splat() {
+    if (!ok()) return;
+    noise(0.3, 0.45, 'lowpass', 700, 150, 1, now());
+    tone('sine', 300, 90, 0.3, 0.2);
   },
   ko() {
     if (!ok()) return;

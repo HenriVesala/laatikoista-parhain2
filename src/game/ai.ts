@@ -51,7 +51,19 @@ export class AI {
     if (this.cooldown > 0) this.cooldown--;
 
     // ammukset tulossa -> hyppy tai puolustus
-    const threat = match.projectiles.find((p) => p.owner !== me.side && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.abs(me.x - p.x) < 3.2);
+    // kaalipilvi lähellä -> perääntymään
+    const cloud = match.projectiles.find((p) => p.kind === 'cloud' && p.owner !== me.side && Math.abs(me.x - p.x) < p.r + 1.2);
+    if (cloud && me.actionable && Math.random() < 0.15 + c.block * 0.6) {
+      inp[me.x >= cloud.x ? 'right' : 'left'] = true;
+      if (Math.abs(me.x) > 6.6 && Math.random() < 0.08) {
+        inp.jumpP = true;
+        inp.up = true;
+        inp[me.x >= cloud.x ? 'left' : 'right'] = true;
+        inp[me.x >= cloud.x ? 'right' : 'left'] = false;
+      }
+      return inp;
+    }
+    const threat = match.projectiles.find((p) => p.kind !== 'cloud' && p.owner !== me.side && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.abs(me.x - p.x) < 3.2);
     if (threat && me.actionable && Math.random() < c.block * 0.9) {
       if (threat.kind === 'shockwave' || (threat.kind !== 'raisin' && Math.random() < 0.4)) {
         inp.jumpP = true;
@@ -76,6 +88,8 @@ export class AI {
       const kind = me.def.special.kind;
       const good =
         (kind === 'rockets' || kind === 'fireball') ? dist > 1.5 :
+        kind === 'mash' ? dist > 1.2 && dist < 7.5 :
+        kind === 'cloud' ? dist < 4 :
         kind === 'raisins' ? true :
         kind === 'quake' ? dist < 4.5 && opp.grounded :
         kind === 'rush' ? dist < 6 :

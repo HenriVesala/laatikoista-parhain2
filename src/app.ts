@@ -26,6 +26,8 @@ interface Rung {
   level: number;
   arena: ArenaId;
   challenger?: boolean;
+  /** ehdolla ilmestynyt salainen haastaja */
+  secret?: boolean;
   boss?: boolean;
   shadow?: boolean;
   done?: boolean;
@@ -88,6 +90,9 @@ export class Game {
   private chars: [CharId, CharId] = ['lanttu', 'peruna'];
   private ladder: Rung[] = [];
   private ladderIdx = 0;
+  /** salaiset haastajat: jo tällä pelikerralla ilmestyneet ja odottamassa olevat */
+  private secretSeen = new Set<CharId>();
+  private secretPending: CharId[] = [];
   private vsArena: ArenaId | 'random' = 'random';
   private resultTimer = 0;
 
@@ -227,6 +232,8 @@ export class Game {
       if (this.screen === 'fight' || this.screen === 'pause') this.hud.update(m);
       // savuava laatikko kun kestävyys vähissä
       for (const f of m.f) if (f.hp < f.maxHp * 0.3 && f.hp > 0 && Math.random() < dt * 4) this.fx.steam(f.x, f.y + 1.5);
+      // soseen liimaama: valuvaa sosetta jaloissa
+      for (const f of m.f) if (f.slow > 0 && Math.random() < dt * 14) this.fx.puff(f.x + (Math.random() - 0.5) * 1.2, f.y + 0.25 + Math.random() * 0.5, 0.5, 0xf7ecc8, 0.3, -0.4, 0.6);
       if (this.mode !== 'demo' && this.screen === 'fight') {
         const tense = m.f.some((f) => f.hp < f.maxHp * 0.3) || (m.f[0].wins === 1 && m.f[1].wins === 1);
         music.setIntensity(tense ? 1 : 0);
@@ -277,6 +284,16 @@ export class Game {
     const m = this.match!;
     const demo = this.mode === 'demo';
     switch (e.t) {
+      case 'poison':
+        this.fx.puff(e.x + (Math.random() - 0.5) * 0.6, e.y, 0.4, 0x9fb850, 0.7, 0.8, 0.8);
+        if (Math.random() < 0.3) this.fx.popText(e.x, e.y + 0.4, 'custom', pick(['KÖH!', 'HYI!', 'KATKU!']), '#c8e070');
+        if (!demo) sfx.cough();
+        break;
+      case 'slowed':
+        this.fx.popText(e.x, e.y + 0.3, 'custom', 'LIIMAA!', '#fff3d0');
+        this.fx.crumbBurst(e.x, 1.2, 0, [0xf7ecc8, 0xfbf0cf, 0x7a4428], 20, 1.1);
+        if (!demo) sfx.splat();
+        break;
       case 'hit': {
         const att = m.f[e.attacker], vic = m.f[e.victim];
         this.views[e.victim]?.setFlash(0xffffff, 1);
@@ -325,6 +342,7 @@ export class Game {
         break;
       case 'projDie':
         this.fx.sparks(e.x, e.y, e.kind === 'fireball' ? 0xff7a20 : 0xffe0a0, e.kind === 'fireball' ? 12 : 3);
+        if (e.kind === 'mash') this.fx.crumbBurst(e.x, Math.max(0.1, e.y), 0, [0xf7ecc8, 0xfbf0cf, 0x7a4428], 16, 0.9);
         if (!demo) sfx.projectileDie(e.kind);
         break;
       case 'shake':
@@ -337,6 +355,7 @@ export class Game {
         }
         break;
       case 'ko':
+        if (!demo && e.special && this.mode === 'solo' && e.loser === 1) this.triggerSecret('lihaperuna');
         this.stage.koX = m.f[e.loser].x;
         this.stage.setMode('ko');
         if (!demo) sfx.ko();
@@ -351,6 +370,7 @@ export class Game {
         this.stage.setMode('fight');
         break;
       case 'roundOver':
+        if (!demo && this.mode === 'solo' && e.winner === 0 && m.f[0].hp >= m.f[0].maxHp * 0.9) this.triggerSecret('kaali');
         if (e.winner !== -1) {
           this.stage.winnerX = m.f[e.winner].x;
           this.stage.setMode('victory');
@@ -743,7 +763,7 @@ export class Game {
           <div class="grid">${ROSTER.map((id) => {
             const d = CHARACTERS[id];
             const lock = !unlocked.has(id);
-            return `<div class="card ${lock ? 'locked' : ''}" data-id="${id}">${portrait(d, lock)}<span>${lock ? '???' : esc(d.name)}</span><small>${lock ? (d.unlock === 'boss' ? 'Voita pomo' : 'Voita haastaja') : d.tag}</small></div>`;
+            return `<div class="card ${lock ? 'locked' : ''}" data-id="${id}">${portrait(d, lock)}<span>${lock ? '???' : esc(d.name)}</span><small>${lock ? (d.unlock === 'boss' ? 'Voita pomo' : d.unlock === 'secret' ? esc(d.hint ?? '') : 'Voita haastaja') : d.tag}</small></div>`;
           }).join('')}</div>
           <div class="hint">${versus ? 'P1: <kbd>A</kbd><kbd>D</kbd> + <kbd>F</kbd> &nbsp;·&nbsp; P2: <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd> &nbsp;·&nbsp; <kbd>G</kbd>/<kbd>.</kbd> peru' : '<kbd>←</kbd><kbd>→</kbd> valitse · <kbd>Enter</kbd> vahvista'} · <kbd>Esc</kbd> takaisin</div>
         </div>
@@ -765,7 +785,7 @@ export class Game {
         const lock = !unlocked.has(id);
         const box = infos[p]!;
         box.innerHTML = lock
-          ? `<div class="who">${versus ? `PELAAJA ${p + 1}` : 'LUKITTU'}</div><h3>???</h3><p>${d.unlock === 'boss' ? 'Kiipeä tikapuiden huipulle ja voita Rusinaruhtinas avataksesi.' : 'Tämä laatikko ilmestyy yksinpelin tikapuille haastajaksi. Voita se, niin saat sen käyttöösi.'}</p>`
+          ? `<div class="who">${versus ? `PELAAJA ${p + 1}` : 'LUKITTU'}</div><h3>???</h3><p>${d.unlock === 'boss' ? 'Kiipeä tikapuiden huipulle ja voita Rusinaruhtinas avataksesi.' : d.unlock === 'secret' ? `Salainen haastaja. Yksinpelissä: ${esc((d.hint ?? '').toLowerCase())}, niin se ilmestyy tikapuille. Voita se, niin saat sen käyttöösi.` : 'Tämä laatikko ilmestyy yksinpelin tikapuille haastajaksi. Voita se, niin saat sen käyttöösi.'}</p>`
           : `<div class="who">${versus ? `PELAAJA ${p + 1}` : d.tag.toUpperCase()}</div><h3>${esc(d.name)}</h3><div class="ep">${esc(d.epithet)}</div><p>${esc(d.desc)}</p>
             ${statBar('Voima', d.power)}${statBar('Nopeus', d.speed)}${statBar('Hyppy', d.jump)}${statBar('Kestävyys', d.hp, 140)}
             <div class="special"><b>${esc(d.special.name)}</b> – ${esc(d.special.desc)}</div>
@@ -884,6 +904,8 @@ export class Game {
 
   private beginLadder(player: CharId): void {
     this.mode = 'solo';
+    this.secretSeen.clear();
+    this.secretPending = [];
     const unlocked = this.unlockedSet();
     const pool = shuffle(ROSTER.filter((c) => c !== player && c !== 'maksa' && unlocked.has(c) && (BASE_ROSTER.includes(c) || true)));
     const regular = pool.slice(0, 3);
@@ -900,6 +922,23 @@ export class Game {
     this.ladderIdx = 0;
     this.chars[0] = player;
     this.showLadder();
+  }
+
+  /** Salainen haastaja ilmestyy kerran pelikerrassa, kun sen ehto täyttyy. */
+  private triggerSecret(id: CharId): void {
+    if (this.chars[0] === id || this.secretSeen.has(id) || this.secretPending.includes(id)) return;
+    if (this.ladder.some((r, i) => i > this.ladderIdx && r.id === id)) return;
+    this.secretPending.push(id);
+  }
+
+  /** Voiton jälkeen odottavat salaiset haastajat seuraaviksi otteluiksi. Palauttaa lisättyjen määrän. */
+  private insertSecrets(): number {
+    const ids = this.secretPending.splice(0);
+    ids.forEach((id, k) => {
+      this.secretSeen.add(id);
+      this.ladder.splice(this.ladderIdx + 1 + k, 0, { id, level: 4, arena: id === 'kaali' ? 'piha' : 'uuni', challenger: true, secret: true });
+    });
+    return ids.length;
   }
 
   private currentRung(): Rung {
@@ -1079,6 +1118,7 @@ export class Game {
       persist();
       music.sting('fanfare', 'sylvia');
       const newly = rung.challenger || rung.boss ? unlock(rung.id) : false;
+      const secrets = this.insertSecrets();
       const last = this.ladderIdx >= this.ladder.length - 1;
       const next = () => {
         if (last) this.showEnding();
@@ -1091,6 +1131,7 @@ export class Game {
         <div class="screen result" style="justify-content:flex-end;padding-bottom:8vh">
           <h1>VOITTO!</h1>
           <div class="quote"><b>${esc(wf.def.name)}:</b> “${esc(quote)}”</div>
+          ${secrets ? '<div class="teaser">Joku pöydän perältä on pannut sinut merkille…</div>' : ''}
           <div class="row"><button class="btn">${last ? 'Kruunajaisiin' : 'Seuraava ottelu'}</button><button class="btn">Päävalikko</button></div>
         </div>`, null);
       const btns = [...el.querySelectorAll<HTMLElement>('.btn')];
@@ -1229,7 +1270,7 @@ export class Game {
       sim: (p1: CharId, p2: CharId, l1 = 3, l2 = 3, boss = false) => {
         const m = new Match({ p1, p2, bossSide: boss ? 1 : undefined });
         const ais = [new AI(l1), new AI(l2)];
-        const stats = { frames: 0, rounds: 0, specials: [0, 0], hits: [0, 0], blocks: 0, stomps: 0, ko: 0, timeups: 0, winner: -1, nan: false, stuck: 0 };
+        const stats = { frames: 0, rounds: 0, specials: [0, 0], hits: [0, 0], blocks: 0, stomps: 0, ko: 0, specialKo: 0, slowed: 0, poison: 0, timeups: 0, winner: -1, nan: false, stuck: 0 };
         let lastX = [0, 0], still = 0;
         while (m.phase !== 'matchEnd' && stats.frames < 60 * 60 * 8) {
           m.step([ais[0].think(m.f[0], m.f[1], m), ais[1].think(m.f[1], m.f[0], m)]);
@@ -1238,7 +1279,9 @@ export class Game {
             if (e.t === 'special') stats.specials[e.who]++;
             if (e.t === 'hit') { stats.hits[e.attacker]++; if (e.kind === 'stomp') stats.stomps++; }
             if (e.t === 'block') stats.blocks++;
-            if (e.t === 'ko') stats.ko++;
+            if (e.t === 'ko') { stats.ko++; if (e.special) stats.specialKo++; }
+            if (e.t === 'slowed') stats.slowed++;
+            if (e.t === 'poison') stats.poison++;
             if (e.t === 'roundOver') stats.rounds++;
             if (e.t === 'matchOver') stats.winner = e.winner;
             if (e.t === 'announce' && e.text === 'AIKA LOPPUI!') stats.timeups++;

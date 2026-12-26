@@ -139,6 +139,25 @@ export class FX {
         g.add(r);
         break;
       }
+      case 'mash': {
+        const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 1), std(0xf7ecc8, { roughness: 0.8 }));
+        blob.scale.set(1.2, 0.9, 1);
+        const meat = new THREE.Mesh(new THREE.IcosahedronGeometry(0.18, 0), std(0x7a4428, { roughness: 0.9 }));
+        meat.position.set(0.12, -0.12, 0.1);
+        g.add(blob, meat);
+        break;
+      }
+      case 'cloud': {
+        for (let i = 0; i < 9; i++) {
+          const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDotTex(), color: i % 3 === 0 ? 0xb8c860 : 0x8fa83a, transparent: true, opacity: 0.42, depthWrite: false }));
+          const a = (i / 9) * Math.PI * 2;
+          s.position.set(Math.cos(a) * 0.65, Math.sin(a) * 0.35, (i % 2) * 0.2 - 0.1);
+          s.scale.setScalar(1.1 + (i % 3) * 0.25);
+          s.userData.a = a;
+          g.add(s);
+        }
+        break;
+      }
       case 'shockwave': {
         const m = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.7, 6, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd38a, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
         m.position.y = 0.2;
@@ -173,6 +192,19 @@ export class FX {
         fire = p;
         v.rotation.y = time * 6;
         if (Math.random() < 0.6) this.puff(p.x - Math.sign(p.vx) * 0.3, p.y + (Math.random() - 0.5) * 0.3, 0.1, 0xff6a10, 0.5, 0.6, 0.4, true);
+      } else if (p.kind === 'mash') {
+        v.rotation.z += dt * 4;
+        if (Math.random() < 0.3) this.puff(p.x, p.y, 0.1, 0xffffff, 0.25, 0.6, 0.5);
+      } else if (p.kind === 'cloud') {
+        const fadeIn = Math.min(1, p.age / 20), fadeOut = Math.min(1, (p.life - p.age) / 40);
+        v.children.forEach((c, i) => {
+          const s = c as THREE.Sprite;
+          const a = (s.userData.a as number) + time * 0.6;
+          s.position.set(Math.cos(a) * 0.7, Math.sin(a * 1.3) * 0.35, s.position.z);
+          (s.material as THREE.SpriteMaterial).opacity = 0.42 * fadeIn * fadeOut;
+          s.material.rotation = time * 0.3 + i;
+        });
+        if (Math.random() < 0.25) this.puff(p.x + (Math.random() - 0.5) * 1.6, p.y + 0.3, 0.2, 0x9fb850, 0.5, 0.5, 1.0);
       } else if (p.kind === 'shockwave') {
         v.scale.set(1 + Math.sin(time * 30) * 0.15, 1 + Math.random() * 0.4, 1);
         if (Math.random() < 0.5) this.dust(p.x, 1, 0xe8dcc8);

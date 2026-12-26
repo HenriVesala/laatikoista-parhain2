@@ -1,11 +1,11 @@
 import { emptyInput, type InputFrame } from '../core/input';
-import type { CharId } from './characters';
+import { SPECIAL_HIT_KINDS, type CharId } from './characters';
 import { ATTACKS, BODY_H, DT, Fighter, HALF_W, MAX_METER } from './fighter';
 
 export const ROUND_TIME = 60;
 export const WINS_NEEDED = 2;
 
-export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave';
+export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave' | 'mash' | 'cloud';
 
 export interface Projectile {
   id: number;
@@ -23,6 +23,8 @@ export interface Projectile {
   life: number;
   age: number;
   dead: boolean;
+  /** osuman jälkeinen hidastus (ruutua) */
+  slow?: number;
 }
 
 export type GameEvent =
@@ -31,7 +33,9 @@ export type GameEvent =
   | { t: 'guardbreak'; who: 0 | 1 }
   | { t: 'cue'; who: 0 | 1; cue: string; x: number; y: number }
   | { t: 'announce'; text: string; sub?: string; style: 'round' | 'fight' | 'ko' | 'info' | 'win' }
-  | { t: 'ko'; loser: 0 | 1 }
+  | { t: 'ko'; loser: 0 | 1; special: boolean }
+  | { t: 'poison'; victim: 0 | 1; x: number; y: number }
+  | { t: 'slowed'; victim: 0 | 1; x: number; y: number }
   | { t: 'roundStart'; round: number }
   | { t: 'fight' }
   | { t: 'roundOver'; winner: 0 | 1 | -1 }
@@ -53,6 +57,7 @@ export interface HitSpec {
   hitstop: number;
   unblockable?: boolean;
   knockdown?: boolean;
+  slow?: number;
   kind: string;
   heavy: boolean;
   x: number;
@@ -311,6 +316,11 @@ export class Match {
     def.hp = Math.max(0, def.hp - dmg);
     def.bruise = Math.min(1, def.bruise + dmg / def.maxHp);
     def.lastHitFrame = this.frame;
+    def.lastHitKind = h.kind;
+    if (h.slow && def.hp > 0) {
+      def.slow = Math.max(def.slow, h.slow);
+      this.emit({ t: 'slowed', victim: vi, x: def.x, y: 1.6 });
+    }
     def.gainMeter(dmg * 0.7);
     att.gainMeter(dmg * 1.0);
     def.setExpr('hurt', 30);
@@ -423,6 +433,25 @@ export class Match {
         }
         break;
       }
+      case 'mash': {
+        if (t === 18) {
+          // kaari, joka laskeutuu vastustajan kohdalle (lentoaika ~1,1 s)
+          const x0 = f.x + f.facing * 0.7, y0 = 1.6, vy = 7.5, g = 15;
+          const T = (vy + Math.sqrt(vy * vy + 2 * g * (y0 - 0.75))) / g;
+          const lead = opp.vx * T * 0.5;
+          const vx = Math.max(-8.5, Math.min(8.5, (opp.x + lead - x0) / T));
+          this.spawn({ owner: side, kind: 'mash', x: x0, y: y0, vx: Math.abs(vx) < 1.5 ? f.facing * 1.5 : vx, vy, gravity: g, r: 0.55, dmg: 13, kb: 2.5, knockdown: false, life: 150, slow: 130 });
+        }
+        if (t >= 40) f.setState('idle');
+        break;
+      }
+      case 'cloud': {
+        if (t === 16) {
+          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 1.15, kb: 0, knockdown: false, life: 300 });
+        }
+        if (t >= 34) f.setState('idle');
+        break;
+      }
       case 'raisins': {
         if (t === 14) {
           for (let i = 0; i < 9; i++) {
@@ -438,10 +467,43 @@ export class Match {
     }
   }
 
+  /** kaalipilven katku: ei keskeytä, kalvaa kestävyyttä ja Mehevyyttä */
+  private poison(att: Fighter, def: Fighter, p: Projectile): void {
+    const dmg = p.dmg * att.stats.dmgMul * att.dmgScale;
+    def.hp = Math.max(0, def.hp - dmg);
+    def.stamina = Math.max(0, def.stamina - 7);
+    def.bruise = Math.min(1, def.bruise + dmg / def.maxHp);
+    def.lastHitKind = 'cloud';
+    def.lastHitFrame = this.frame;
+    att.gainMeter(dmg * 0.4);
+    if (def.expression !== 'ko') def.setExpr('hurt', 14);
+    this.emit({ t: 'poison', victim: def.side, x: def.x, y: def.y + 1.2 });
+    if (def.hp <= 0) {
+      const dir = (Math.sign(def.x - p.x) || 1) as 1 | -1;
+      def.setState('ko');
+      def.setExpr('ko', 9999);
+      def.vx = dir * 4;
+      def.vy = 6;
+      def.grounded = false;
+    }
+  }
+
   private updateProjectiles(): void {
     for (const p of this.projectiles) {
       if (p.dead) continue;
       p.age++;
+      if (p.kind === 'cloud') {
+        const tgt = this.f[p.owner === 0 ? 1 : 0];
+        // pilvi hiipii hitaasti kohti vastustajaa, mutta karkuun pääsee kävelemällä
+        p.vx = Math.max(-2.1, Math.min(2.1, p.vx + Math.sign(tgt.x - p.x) * 0.04));
+        p.x = Math.max(-8, Math.min(8, p.x + p.vx * DT));
+        p.y = 0.85 + Math.sin(p.age * 0.05) * 0.12;
+        if (p.age > p.life) p.dead = true;
+        if (p.dead || tgt.state === 'ko' || tgt.invuln > 0 || this.phase !== 'fight') continue;
+        const inside = Math.abs(tgt.x - p.x) < p.r + HALF_W * 0.5 && tgt.y < 2.2;
+        if (inside && p.age % 12 === 0) this.poison(this.f[p.owner], tgt, p);
+        continue;
+      }
       p.vy -= p.gravity * DT;
       p.x += p.vx * DT;
       p.y += p.vy * DT;
@@ -463,12 +525,12 @@ export class Match {
       p.dead = true;
       this.applyHit(att, tgt, {
         dmg: p.dmg, kb: p.kb, launch: p.knockdown ? 5 : 0, hitstun: 20, blockstun: 12, hitstop: p.knockdown ? 9 : 4,
-        knockdown: p.knockdown, kind: p.kind, heavy: p.knockdown, x: p.x, y: p.y,
+        knockdown: p.knockdown, kind: p.kind, heavy: p.knockdown || p.kind === 'mash', x: p.x, y: p.y, slow: p.slow,
       });
       this.emit({ t: 'projDie', kind: p.kind, x: p.x, y: p.y });
     }
     // vastakkaiset ammukset kumoavat toisensa
-    const live = this.projectiles.filter((p) => !p.dead && p.kind !== 'raisin' && p.kind !== 'shockwave');
+    const live = this.projectiles.filter((p) => !p.dead && p.kind !== 'raisin' && p.kind !== 'shockwave' && p.kind !== 'cloud');
     for (let i = 0; i < live.length; i++) {
       for (let j = i + 1; j < live.length; j++) {
         const p = live[i], q = live[j];
@@ -497,7 +559,8 @@ export class Match {
         this.emit({ t: 'announce', text: 'TUPLATYRMÄYS!', style: 'ko' });
       } else {
         this.winner = a.alive ? 0 : 1;
-        this.emit({ t: 'ko', loser: a.alive ? 1 : 0 });
+        const loser = a.alive ? 1 : 0;
+        this.emit({ t: 'ko', loser, special: SPECIAL_HIT_KINDS.has(this.f[loser].lastHitKind) });
         this.emit({ t: 'announce', text: 'TYRMÄYS!', style: 'ko' });
       }
       return;
