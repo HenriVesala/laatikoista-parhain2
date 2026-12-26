@@ -759,8 +759,8 @@ export class FighterView {
           rH.set(-0.6, 1.0, 0.3);
         } else if (kind === 'shakedown') {
           // kurkottaa, nappaa kauluksesta ja ravistelee
-          const k = Math.min(1, t / 8);
-          const shake = t > 8 && t < 34 ? Math.sin(t * 1.6) * 0.25 : 0;
+          const k = t > 48 ? Math.max(0, 1 - (t - 48) / 10) : Math.min(1, t / 8);
+          const shake = f.holding ? Math.sin(t * 1.7) * 0.28 : 0;
           fH.set(0.8 + k * 0.8, 1.3 + shake, 0.3);
           rH.set(0.7 + k * 0.7, 1.2 - shake, 0.6);
           rotZ = -0.15 * k + shake * 0.3;

@@ -203,7 +203,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     dish: { kind: 'ceramic', color: 0xfecb00, rim: 0x005293 },
     mitt: { color: 0x005293, pattern: 0xfecb00 },
     power: 7, speed: 6, jump: 3, juice: 6, guard: 4, hp: 142,
-    special: { kind: 'shakedown', name: 'Kovistelu', desc: 'Nappaa lähellä olevan vastustajan kauluksesta ja ravistelee – torjunta ei auta. Vie vastustajan Joulumielen ja puolet Mehevyydestä itselleen.' },
+    special: { kind: 'shakedown', name: 'Kovistelu', desc: 'Nappaa lähellä olevan vastustajan kauluksesta, nostaa ilmaan ja ravistelee – torjunta ei auta. Vie vastustajan Joulumielen ja puolet Mehevyydestä itselleen ja tönäisee lopuksi kauas.' },
     special2: { kind: 'taunt', name: 'Härnäys', desc: 'Ilkeä ruotsinkielinen huuto lentää vastustajaa kohti. Kiusattu ei palaudu Mehevyyttä eikä torju kunnolla neljään sekuntiin – sanat sattuvat torjuttunakin. Yli voi hypätä.' },
     garnish: 'jansson',
     unlock: 'secret',

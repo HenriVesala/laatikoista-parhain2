@@ -444,6 +444,10 @@ export class Game {
         this.fx.dust(x, 3, dust);
         if (!demo) sfx.land(false);
         break;
+      case 'grab':
+        this.fx.sparks(x, 1.1, 0xfecb00, 8);
+        if (!demo) sfx.block();
+        break;
       case 'saltspray':
         for (let i = 0; i < 14; i++) this.fx.puff(x + (Math.random() - 0.5) * 1.4, 0.7 + Math.random() * 0.8, 0.3, 0xf4f8ff, 0.3, 0.3, 0.5);
         break;

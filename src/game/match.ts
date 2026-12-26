@@ -588,26 +588,56 @@ export class Match {
         break;
       }
       case 'shakedown': {
-        // kauluksesta kiinni ja ravistelu: heittoliike, jota ei voi torjua
+        // kauluksesta kiinni, ilmaan ja ravistelu – lopuksi tönäisy pois. Ei voi torjua.
         f.vx = 0;
+        const front = f.x + f.facing * HALF_W;
         if (t === 8 && opp.invuln <= 0 && opp.hp > 0) {
-          const front = f.x + f.facing * HALF_W;
           const dx = (opp.x - front) * f.facing;
           if (dx > -HALF_W && dx < 0.9 + HALF_W && Math.abs(opp.y - f.y) < 1.0) {
-            const meter = opp.meter, stam = opp.stamina * 0.5;
-            const countered = opp.counter && opp.state === 'special';
-            this.applyHit(f, opp, { dmg: 16, kb: 6, launch: 5, hitstun: 30, blockstun: 0, hitstop: 14, knockdown: true, unblockable: true, kind: 'shakedown', heavy: true, x: front + f.facing * 0.4, y: f.y + 1.1 });
-            if (!countered) {
+            if (opp.counter && opp.state === 'special') {
+              // Perunan kuori kestää: vastaisku laukeaa
+              this.applyHit(f, opp, { dmg: 6, kb: 2, launch: 0, hitstun: 20, blockstun: 0, hitstop: 6, unblockable: true, kind: 'shakedown', heavy: false, x: front, y: f.y + 1 });
+            } else {
+              f.holding = true;
+              opp.setState('hitstun');
+              opp.stunFrames = 10;
+              opp.attack = null;
+              opp.combo = 0;
+              const meter = opp.meter, stam = opp.stamina * 0.5;
               opp.meter = 0;
               f.meter = Math.min(MAX_METER, f.meter + meter * 0.6);
               opp.stamina = Math.max(0, opp.stamina - stam);
               f.stamina = Math.min(MAX_STAMINA, f.stamina + stam);
+              this.emit({ t: 'cue', who: side, cue: 'grab', x: front, y: f.y + 1.1 });
               this.emit({ t: 'fxText', x: opp.x, y: opp.y + 2.2, text: 'HIT MED JULSTÄMNINGEN!', color: '#fecb00' });
             }
           }
         }
-        // ohi mennyt nappaus jättää kiusaajan hölmistyneenä paikalleen
-        if (t >= 44) f.setState('idle');
+        if (f.holding) {
+          if (opp.hp <= 0 || opp.state !== 'hitstun') f.holding = false;
+          else {
+            // pidetään kiinni edessä ilmassa ja ravistellaan
+            const shake = Math.sin(t * 1.7);
+            opp.x = Math.max(-ARENA_HALF + HALF_W, Math.min(ARENA_HALF - HALF_W, f.x + f.facing * (HALF_W * 2 + 0.05) + shake * 0.16));
+            opp.y = f.y + 0.4 + Math.abs(shake) * 0.22;
+            opp.vx = 0;
+            opp.vy = 0;
+            opp.grounded = false;
+            opp.facing = f.x >= opp.x ? 1 : -1;
+            opp.stunFrames = opp.stateTime + 8;
+            if (t === 16 || t === 24 || t === 32 || t === 40) {
+              this.applyHit(f, opp, { dmg: 2.5, kb: 0, launch: 0, hitstun: 10, blockstun: 0, hitstop: 2, unblockable: true, kind: 'shakedown', heavy: false, x: opp.x, y: opp.y + 1 });
+              opp.vx = 0;
+            }
+            if (t === 48) {
+              f.holding = false;
+              this.applyHit(f, opp, { dmg: 10, kb: 9, launch: 6, hitstun: 30, blockstun: 0, hitstop: 12, knockdown: true, unblockable: true, kind: 'shakedown', heavy: true, x: opp.x, y: opp.y + 1 });
+              this.emit({ t: 'shake', amount: 0.3 });
+            }
+          }
+        }
+        // ohi mennyt nappaus jättää kiusaajan hölmistyneenä paikalleen; onnistunut päättyy tönäisyyn
+        if (t >= 58) f.setState('idle');
         break;
       }
       case 'taunt': {

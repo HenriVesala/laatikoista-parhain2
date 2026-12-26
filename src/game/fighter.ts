@@ -76,6 +76,8 @@ export class Fighter {
   stompStartY = 0;
   invuln = 0;
   armor = false;
+  /** Janssonin kovistelu: pitää vastustajaa kiinni */
+  holding = false;
   combo = 0;
   comboTimer = 0;
   sinceSpend = 99;
@@ -122,6 +124,7 @@ export class Fighter {
     this.attack = null;
     this.invuln = 0;
     this.armor = false;
+    this.holding = false;
     this.slow = 0;
     this.stained = 0;
     this.teased = 0;
@@ -142,6 +145,7 @@ export class Fighter {
     if (s !== 'special') {
       this.armor = false;
       this.counter = false;
+      this.holding = false;
     }
     if (s === 'dizzy') this.dizzyFrames = 75;
   }
