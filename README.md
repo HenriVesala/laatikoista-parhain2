@@ -1,0 +1,88 @@
+# Laatikoista parhain II
+
+Joulupöydän suurin taistelu jatkuu – nyt kolmiulotteisena. Jatko-osa pelille
+[laatikoista-parhain](https://github.com/HenriVesala/laatikoista-parhain).
+
+Laatikkoruoat taistelevat 2.5D-taistelupelissä (three.js + Web Audio + TypeScript + Vite).
+
+## Käynnistys
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää sen)
+```
+
+## Pelattavaa
+
+- **Yksinpeli – tikapuut:** 3 vastustajaa, matkalla ilmestyvät haastajat (Bataatti- ja Makaronilaatikko)
+  ja huipulla pomo, Rusinaruhtinas Maksalaatikko. Voitetut haastajat ja pomo avautuvat pelattaviksi
+  (tallentuu selaimeen). Häviön jälkeen voi yrittää uudelleen, ja haastajan voi ohittaa.
+- **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
+- **Kuusi laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja erikoisisku:
+  Lanttumaanjäristys, Imelletty rynnäkkö, Porkkanaraketit, Tulinen bataatti, Makaronimyrsky, Rusinasade.
+- **Kolme areenaa:** Joulupöytä (himmeli, kynttilät, kinkku, piparkakkutalo, lumisade ikkunan takana),
+  Uunin uumenissa (hehkuvat vastukset, kiertoilmapuhallin, leivinpaperi) ja Lumipiha (revontulet,
+  lumilyhdyt, punainen tupa, lumiukko).
+- **Mekaniikka:** kevyt lyönti vuorotellen kummallakin kintaalla, raskas tuplanyrkki, torjunta,
+  torjumaton päällehyppy (korkeampi hyppy = kovempi isku), Mehevyys (stamina) ja Joulumieli (erikoismittari),
+  osumasarjat, lässähtävä puolustus, kaksi voitettua erää per ottelu.
+
+## Ohjaus
+
+| | Yksinpeli | Kaksinpeli P1 | Kaksinpeli P2 |
+|---|---|---|---|
+| Liiku | ← → / A D | A D | ← → |
+| Hyppää | ↑ / W | W | ↑ |
+| Puolusta | ↓ / S / Välilyönti | S | ↓ |
+| Kevyt lyönti | Z / F / J | F | , (K) |
+| Raskas / päällehyppy ilmassa | X / G / K | G | . (L) |
+| Erikoisisku | C / H / L | H | - (Ö) |
+| Tauko | Esc / P | | |
+
+Peliohjain: tikku/ristiohjain, A hyppy, X kevyt, Y raskas, B erikois, olkanapit puolustus.
+
+## Musiikki
+
+Kaikki musiikki syntetisoidaan selaimessa omalla lookahead-sekvensserillä (`src/audio/`). Sylvian joululaulun
+nuottidata on edellisen version Strudel-toteutuksesta (`tummaSylvia.js`, `sylviaBattle.js`), ja pieni
+minikielen jäsennin (`notation.ts`) lukee sen sellaisenaan (`b3@1.5 e4@1 …`, `[e2,g2,b2]@6`).
+
+| Kappale | Missä |
+|---|---|
+| Sylvian joululaulu – soittorasia ja jouset | valikot |
+| Sylvia Battle – trance 140 BPM | Joulupöytä ja Lumipiha |
+| Sylvia-humppa | Uunin uumenissa |
+| Kulkuset g-mollissa, metallina | pomotaistelu |
+| Voittofanfaari ja häviöjingle | ottelun lopussa |
+
+Lisäksi proseduraaliset ääniefektit (märät läiskähdykset, vuoan kilahdus, munakellon pling) ja valinnainen
+suomenkielinen kuuluttaja selaimen puhesynteesillä, jos laitteessa on suomenkielinen ääni.
+
+## Rakenne
+
+```
+src/core/     syöte (näppäimistö + peliohjaimet), laatutasot, tallennus, URL-parametrit
+src/game/     hahmot, taistelijan tilakone, ottelu (osumat, ammukset, erät), tekoäly – ei three.js-riippuvuuksia
+src/render/   renderöijä ja kamera-ajo, laatikkomalli ja animaatiot, hiukkaset, areenat
+src/audio/    äänimoottori ja soittimet, nuottijäsennin, kappaleet, sekvensseri, efektit
+src/ui/       HUD ja DOM-apurit
+src/app.ts    ruudut ja pelin kulku
+```
+
+Rakentamisessa hyödynnettiin [threejs-skills](https://github.com/joonsp/threejs-skills)-repon menetelmiä:
+laatutasot (`?q=low|med|high`, ohjelmistorenderöinnissä automaattisesti matala), kiinteä valomäärä,
+proseduraaliset tekstuurit, instanssoitu metsä ja kuvakaappausharness (`scripts/shot.mjs`).
+
+## Testaus
+
+```bash
+# kuvakaappaukset + tila JSONina (vaatii Playwrightin Chromiumin)
+node scripts/shot.mjs --port 5201 --out shots "scene=fight&p1=lanttu&p2=maksa&arena=piha&cpu2=1&mute=1"
+```
+
+URL-parametrit: `scene=title|select|fight|ending|howto|settings`, `p1`, `p2`, `arena=poyta|uuni|piha`,
+`cpu2=1` (molemmat tekoälyä), `q=low|med|high`, `mute=1`, `unlock=all`.
+
+Selaimen konsolissa `__game.state()` näyttää tilan, ja `__game.sim('lanttu','maksa',3,3)` ajaa kokonaisen
+tekoälyottelun ilman grafiikkaa ja palauttaa tilastot.

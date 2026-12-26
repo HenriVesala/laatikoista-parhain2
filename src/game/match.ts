@@ -1,0 +1,539 @@
+import { emptyInput, type InputFrame } from '../core/input';
+import type { CharId } from './characters';
+import { ATTACKS, BODY_H, DT, Fighter, HALF_W, MAX_METER } from './fighter';
+
+export const ROUND_TIME = 60;
+export const WINS_NEEDED = 2;
+
+export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave';
+
+export interface Projectile {
+  id: number;
+  owner: 0 | 1;
+  kind: ProjKind;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  gravity: number;
+  r: number;
+  dmg: number;
+  kb: number;
+  knockdown: boolean;
+  life: number;
+  age: number;
+  dead: boolean;
+}
+
+export type GameEvent =
+  | { t: 'hit'; x: number; y: number; dmg: number; heavy: boolean; kind: string; attacker: 0 | 1; victim: 0 | 1; combo: number }
+  | { t: 'block'; x: number; y: number; victim: 0 | 1 }
+  | { t: 'guardbreak'; who: 0 | 1 }
+  | { t: 'cue'; who: 0 | 1; cue: string; x: number; y: number }
+  | { t: 'announce'; text: string; sub?: string; style: 'round' | 'fight' | 'ko' | 'info' | 'win' }
+  | { t: 'ko'; loser: 0 | 1 }
+  | { t: 'roundStart'; round: number }
+  | { t: 'fight' }
+  | { t: 'roundOver'; winner: 0 | 1 | -1 }
+  | { t: 'matchOver'; winner: 0 | 1 }
+  | { t: 'spawn'; kind: ProjKind; x: number; y: number }
+  | { t: 'projDie'; kind: ProjKind; x: number; y: number }
+  | { t: 'shake'; amount: number }
+  | { t: 'special'; who: 0 | 1 }
+  | { t: 'tired'; who: 0 | 1 };
+
+export type Phase = 'intro' | 'fight' | 'ko' | 'timeup' | 'roundEnd' | 'matchEnd';
+
+export interface HitSpec {
+  dmg: number;
+  kb: number;
+  launch: number;
+  hitstun: number;
+  blockstun: number;
+  hitstop: number;
+  unblockable?: boolean;
+  knockdown?: boolean;
+  kind: string;
+  heavy: boolean;
+  x: number;
+  y: number;
+}
+
+export interface MatchOptions {
+  p1: CharId;
+  p2: CharId;
+  bossSide?: 0 | 1;
+  shadowSide?: 0 | 1;
+  /** odotetaanko intro-animaatiota (demossa lyhyempi) */
+  quickIntro?: boolean;
+  /** demossa erä alkaa heti uudelleen eikä ottelu pääty */
+  endless?: boolean;
+}
+
+export class Match {
+  readonly f: [Fighter, Fighter];
+  projectiles: Projectile[] = [];
+  events: GameEvent[] = [];
+  phase: Phase = 'intro';
+  phaseTime = 0;
+  round = 1;
+  timer = ROUND_TIME * 60;
+  hitstop = 0;
+  /** hidastus KO:n jälkeen (sovellus skaalaa askelia) */
+  timeScale = 1;
+  frame = 0;
+  winner: 0 | 1 | -1 = -1;
+  private nextId = 1;
+  readonly opts: MatchOptions;
+
+  constructor(opts: MatchOptions) {
+    this.opts = opts;
+    this.f = [new Fighter(opts.p1, 0), new Fighter(opts.p2, 1)];
+    if (opts.bossSide !== undefined) {
+      const b = this.f[opts.bossSide];
+      b.maxHp = Math.round(b.maxHp * 1.2);
+      b.dmgScale = 1.1;
+    }
+    if (opts.shadowSide !== undefined) this.f[opts.shadowSide].shadow = true;
+    this.startRound();
+  }
+
+  private emit(e: GameEvent): void {
+    this.events.push(e);
+  }
+
+  startRound(): void {
+    for (const f of this.f) f.resetForRound();
+    this.projectiles = [];
+    this.timer = ROUND_TIME * 60;
+    this.phase = 'intro';
+    this.phaseTime = 0;
+    this.timeScale = 1;
+    this.emit({ t: 'roundStart', round: this.round });
+    const last = this.f[0].wins === WINS_NEEDED - 1 && this.f[1].wins === WINS_NEEDED - 1;
+    this.emit({ t: 'announce', text: last ? 'RATKAISUERÄ' : `ERÄ ${this.round}`, style: 'round' });
+  }
+
+  get introLength(): number {
+    return this.opts.quickIntro ? 70 : 140;
+  }
+
+  /** yksi 60 Hz:n logiikka-askel */
+  step(inputs: [InputFrame, InputFrame]): void {
+    this.frame++;
+    this.phaseTime++;
+    const [a, b] = this.f;
+
+    if (this.phase === 'intro') {
+      if (this.phaseTime === this.introLength - 45) this.emit({ t: 'announce', text: 'TAISTELE!', style: 'fight' });
+      if (this.phaseTime >= this.introLength) {
+        this.phase = 'fight';
+        this.phaseTime = 0;
+        for (const f of this.f) f.setState('idle');
+        this.emit({ t: 'fight' });
+      }
+      return;
+    }
+
+    if (this.hitstop > 0) {
+      this.hitstop--;
+      return;
+    }
+
+    const fighting = this.phase === 'fight';
+    const cues: [string[], string[]] = [[], []];
+    const ins = fighting ? inputs : [emptyInput(), emptyInput()];
+    a.control(ins[0], b, cues[0]);
+    b.control(ins[1], a, cues[1]);
+
+    for (const f of this.f) if (f.state === 'special') this.updateSpecial(f, f === a ? b : a);
+
+    a.physics(cues[0]);
+    b.physics(cues[1]);
+    this.pushApart();
+    a.tick();
+    b.tick();
+
+    for (let i = 0 as 0 | 1; i < 2; i = (i + 1) as 0 | 1) {
+      const f = this.f[i];
+      for (const c of cues[i]) {
+        if (c === 'tired') this.emit({ t: 'tired', who: i });
+        if (c === 'special') this.emit({ t: 'special', who: i });
+        this.emit({ t: 'cue', who: i, cue: c, x: f.x, y: f.y });
+      }
+    }
+
+    if (fighting) {
+      this.checkMelee(a, b);
+      this.checkMelee(b, a);
+      this.checkStomp(a, b);
+      this.checkStomp(b, a);
+    }
+    this.updateProjectiles();
+
+    if (this.phase === 'fight') {
+      this.timer--;
+      this.checkRoundEnd();
+    } else if (this.phase === 'ko' || this.phase === 'timeup') {
+      if (this.phase === 'ko') this.timeScale = this.phaseTime < 50 ? 0.3 : 1;
+      if (this.phaseTime === 90 && this.winner !== -1) {
+        const w = this.f[this.winner];
+        w.setState('victory');
+        w.setExpr('happy', 400);
+        w.vx = 0;
+      }
+      if (this.phaseTime >= 170) this.endRound();
+    } else if (this.phase === 'roundEnd') {
+      if (this.phaseTime >= 130) {
+        if (!this.opts.endless && (a.wins >= WINS_NEEDED || b.wins >= WINS_NEEDED)) {
+          this.phase = 'matchEnd';
+          this.phaseTime = 0;
+          const w = a.wins >= WINS_NEEDED ? 0 : 1;
+          this.emit({ t: 'matchOver', winner: w });
+        } else {
+          if (this.opts.endless && (a.wins >= WINS_NEEDED || b.wins >= WINS_NEEDED)) {
+            a.wins = 0;
+            b.wins = 0;
+            this.round = 0;
+          }
+          this.round++;
+          this.startRound();
+        }
+      }
+    }
+  }
+
+  private pushApart(): void {
+    const [a, b] = this.f;
+    const dx = b.x - a.x;
+    const overlapX = HALF_W * 2 - Math.abs(dx);
+    if (overlapX <= 0) return;
+    // toinen hyppää päälle: ei työnnetä sivulle kun jalat ovat pään yläpuolella
+    const aAbove = a.y > b.y + BODY_H - 0.3;
+    const bAbove = b.y > a.y + BODY_H - 0.3;
+    if (aAbove || bAbove) {
+      // liu'utetaan ylempi sivuun ettei jää seisomaan päälle
+      const top = aAbove ? a : b;
+      const other = aAbove ? b : a;
+      if (top.y < other.y + BODY_H + 0.05 && top.vy <= 0 && top.state !== 'stomp') {
+        top.x += (top.x >= other.x ? 1 : -1) * 0.12;
+      }
+      return;
+    }
+    const pa = a.stats.weight, pb = b.stats.weight;
+    const tot = pa + pb;
+    const dir = dx >= 0 ? 1 : -1;
+    a.x -= dir * overlapX * (pb / tot);
+    b.x += dir * overlapX * (pa / tot);
+  }
+
+  private hurtbox(f: Fighter) {
+    const lying = f.state === 'knockdown' || f.state === 'ko';
+    return { x0: f.x - HALF_W, x1: f.x + HALF_W, y0: f.y, y1: f.y + (lying && f.grounded ? 0.8 : BODY_H) };
+  }
+
+  private checkMelee(att: Fighter, def: Fighter): void {
+    if (!att.attackActive || !att.attack) return;
+    const spec = att.attack;
+    const front = att.x + att.facing * HALF_W;
+    const hx0 = Math.min(front, front + att.facing * spec.reach);
+    const hx1 = Math.max(front, front + att.facing * spec.reach);
+    const hy0 = att.y + 0.35, hy1 = att.y + 1.25;
+    const hb = this.hurtbox(def);
+    if (hx1 < hb.x0 || hx0 > hb.x1 || hy1 < hb.y0 || hy0 > hb.y1) return;
+    if (def.invuln > 0 || def.state === 'ko') return;
+    att.attackHit = true;
+    const heavy = spec.id === 'heavy';
+    const tired = att.attackTired ? 0.5 : 1;
+    this.applyHit(att, def, {
+      dmg: spec.dmg * tired,
+      kb: spec.kb,
+      launch: spec.launch,
+      hitstun: spec.hitstun,
+      blockstun: spec.blockstun,
+      hitstop: spec.hitstop,
+      knockdown: heavy && (def.combo >= 3 || !def.grounded),
+      kind: heavy ? 'heavy' : 'light',
+      heavy,
+      x: (hx0 + hx1) / 2 * 0.4 + def.x * 0.6,
+      y: att.y + 0.9,
+    });
+  }
+
+  private checkStomp(att: Fighter, def: Fighter): void {
+    if (att.state !== 'stomp' || att.vy > 0) return;
+    if (def.invuln > 0 || def.state === 'ko') return;
+    const top = def.y + (def.state === 'knockdown' && def.grounded ? 0.8 : BODY_H);
+    if (Math.abs(att.x - def.x) > HALF_W * 1.7) return;
+    if (att.y > top + 0.25 || att.y < top - 0.55) return;
+    const fall = Math.max(0, att.stompStartY - att.y + top);
+    const dmg = (6 + Math.min(fall, 4) * 2.1) * (att.attackTired ? 0.5 : 1);
+    this.applyHit(att, def, {
+      dmg, kb: 2, launch: 0, hitstun: 24, blockstun: 0, hitstop: 7, unblockable: true,
+      knockdown: fall > 2.6, kind: 'stomp', heavy: true, x: def.x, y: top,
+    });
+    att.setState('air');
+    att.vy = 8;
+    att.vx = (att.x >= def.x ? 1 : -1) * 3;
+    att.grounded = false;
+  }
+
+  applyHit(att: Fighter, def: Fighter, h: HitSpec): void {
+    const dir = (Math.sign(def.x - att.x) || att.facing) as 1 | -1;
+    const blockable = !h.unblockable;
+    const blocking = blockable && (def.state === 'block' || def.state === 'blockstun') && def.faces(att);
+    const ai = att.side, vi = def.side;
+    if (blocking) {
+      def.hp = Math.max(1, def.hp - h.dmg * 0.12 * att.dmgScale);
+      def.stamina -= h.dmg * 2.1;
+      def.vx = dir * h.kb * 0.6;
+      def.gainMeter(h.dmg * 0.4);
+      att.gainMeter(h.dmg * 0.25);
+      this.emit({ t: 'block', x: h.x, y: h.y, victim: vi });
+      this.hitstop = Math.max(this.hitstop, Math.ceil(h.hitstop * 0.6));
+      if (def.stamina <= 0) {
+        def.stamina = 0;
+        def.setState('dizzy');
+        def.setExpr('hurt', 75);
+        this.emit({ t: 'guardbreak', who: vi });
+        this.emit({ t: 'shake', amount: 0.25 });
+      } else {
+        def.setState('blockstun');
+        def.stunFrames = h.blockstun;
+      }
+      return;
+    }
+
+    def.combo = def.comboTimer > 0 ? def.combo + 1 : 1;
+    def.comboTimer = 50;
+    const scale = Math.max(0.45, 1 - (def.combo - 1) * 0.12);
+    const dmg = h.dmg * att.stats.dmgMul * att.dmgScale * scale;
+    def.hp = Math.max(0, def.hp - dmg);
+    def.bruise = Math.min(1, def.bruise + dmg / def.maxHp);
+    def.lastHitFrame = this.frame;
+    def.gainMeter(dmg * 0.7);
+    att.gainMeter(dmg * 1.0);
+    def.setExpr('hurt', 30);
+    att.setExpr('angry', 30);
+    this.hitstop = Math.max(this.hitstop, h.hitstop);
+    this.emit({ t: 'hit', x: h.x, y: h.y, dmg, heavy: h.heavy, kind: h.kind, attacker: ai, victim: vi, combo: def.combo });
+    if (h.heavy) this.emit({ t: 'shake', amount: h.knockdown ? 0.3 : 0.16 });
+
+    if (def.armor && def.hp > 0) return;
+
+    if (def.hp <= 0) {
+      def.setState('ko');
+      def.setExpr('ko', 9999);
+      def.vx = dir * 7;
+      def.vy = 8;
+      def.grounded = false;
+      return;
+    }
+    if (h.knockdown) {
+      def.setState('knockdown');
+      def.vx = dir * h.kb * 1.1;
+      def.vy = Math.max(6, h.launch + 3);
+      def.grounded = false;
+      def.combo = 0;
+      return;
+    }
+    def.setState('hitstun');
+    def.stunFrames = h.hitstun;
+    def.vx = dir * h.kb;
+    if (h.launch > 0 || !def.grounded) {
+      def.vy = Math.max(def.vy, h.launch || 4);
+      def.grounded = false;
+    }
+  }
+
+  private spawn(p: Omit<Projectile, 'id' | 'age' | 'dead'>): void {
+    this.projectiles.push({ ...p, id: this.nextId++, age: 0, dead: false });
+    this.emit({ t: 'spawn', kind: p.kind, x: p.x, y: p.y });
+  }
+
+  private updateSpecial(f: Fighter, opp: Fighter): void {
+    const t = f.stateTime;
+    const side = f.side;
+    switch (f.def.special.kind) {
+      case 'quake': {
+        if (t === 6) {
+          f.vy = 12.5;
+          f.vx = f.facing * 1.5;
+          f.grounded = false;
+        }
+        if (t > 10 && f.grounded) {
+          for (const d of [-1, 1]) {
+            this.spawn({ owner: side, kind: 'shockwave', x: f.x + d * 0.8, y: 0.15, vx: d * 9.5, vy: 0, gravity: 0, r: 0.45, dmg: 15, kb: 4, knockdown: true, life: 90 });
+          }
+          this.emit({ t: 'shake', amount: 0.45 });
+          f.setState('recover');
+          f.stunFrames = 18;
+        } else if (t > 100) {
+          f.setState('idle');
+        }
+        break;
+      }
+      case 'rush': {
+        f.armor = t >= 10 && t < 50;
+        if (t < 12) f.vx = -f.facing * 1.2;
+        else if (t < 50) {
+          f.vx = f.facing * 13;
+          if (f.specialHits === 0 && Math.abs(opp.x - f.x) < HALF_W * 2 + 0.25 && Math.abs(opp.y - f.y) < 1.2 && opp.invuln <= 0 && opp.state !== 'ko') {
+            f.specialHits = 1;
+            this.applyHit(f, opp, { dmg: 17, kb: 9, launch: 6, hitstun: 30, blockstun: 18, hitstop: 10, knockdown: true, kind: 'rush', heavy: true, x: (f.x + opp.x) / 2, y: f.y + 0.8 });
+            f.vx = f.facing * 1;
+            f.setState('recover');
+            f.stunFrames = 18;
+          }
+        } else {
+          f.setState('recover');
+          f.stunFrames = 20;
+        }
+        break;
+      }
+      case 'rockets': {
+        if (t === 8 || t === 18 || t === 28) {
+          this.spawn({ owner: side, kind: 'carrot', x: f.x + f.facing * 0.8, y: 0.95, vx: f.facing * 13, vy: 1.2, gravity: 3, r: 0.25, dmg: 8, kb: 3, knockdown: t === 28, life: 80 });
+        }
+        if (t >= 40) f.setState('idle');
+        break;
+      }
+      case 'fireball': {
+        if (t === 16) {
+          this.spawn({ owner: side, kind: 'fireball', x: f.x + f.facing * 0.9, y: 0.85, vx: f.facing * 7.5, vy: 0, gravity: 0, r: 0.5, dmg: 19, kb: 7, knockdown: true, life: 140 });
+        }
+        if (t >= 38) f.setState('idle');
+        break;
+      }
+      case 'tornado': {
+        if (t < 64) {
+          f.facing = opp.x >= f.x ? 1 : -1;
+          f.vx = f.facing * 4.8;
+          const near = Math.abs(opp.x - f.x) < HALF_W * 2 + 0.35 && Math.abs(opp.y - f.y) < 1.4;
+          if (t % 9 === 0 && t > 6 && near && opp.invuln <= 0 && opp.state !== 'ko') {
+            const last = t >= 54;
+            this.applyHit(f, opp, {
+              dmg: last ? 7 : 3.5, kb: last ? 7 : 1.2, launch: last ? 6 : 0, hitstun: 16, blockstun: 10, hitstop: last ? 8 : 3,
+              knockdown: last, kind: 'tornado', heavy: last, x: (f.x + opp.x) / 2, y: f.y + 0.8,
+            });
+          }
+        } else {
+          f.setState('recover');
+          f.stunFrames = 14;
+        }
+        break;
+      }
+      case 'raisins': {
+        if (t === 14) {
+          for (let i = 0; i < 9; i++) {
+            this.spawn({
+              owner: side, kind: 'raisin', x: opp.x + (i - 4) * 0.42 + (Math.random() - 0.5) * 0.3,
+              y: 6.5 + i * 0.55 + Math.random() * 0.6, vx: 0, vy: -2, gravity: 16, r: 0.22, dmg: 4, kb: 1.2, knockdown: false, life: 120,
+            });
+          }
+        }
+        if (t >= 36) f.setState('idle');
+        break;
+      }
+    }
+  }
+
+  private updateProjectiles(): void {
+    for (const p of this.projectiles) {
+      if (p.dead) continue;
+      p.age++;
+      p.vy -= p.gravity * DT;
+      p.x += p.vx * DT;
+      p.y += p.vy * DT;
+      if (p.age > p.life || Math.abs(p.x) > 9) p.dead = true;
+      if (p.y < 0 && p.kind !== 'shockwave') {
+        p.dead = true;
+        this.emit({ t: 'projDie', kind: p.kind, x: p.x, y: 0 });
+        continue;
+      }
+      if (p.dead) continue;
+      const tgt = this.f[p.owner === 0 ? 1 : 0];
+      const att = this.f[p.owner];
+      if (tgt.invuln > 0 || tgt.state === 'ko') continue;
+      if (p.kind === 'shockwave' && tgt.y > 0.35) continue;
+      const hb = this.hurtbox(tgt);
+      const cx = Math.max(hb.x0, Math.min(p.x, hb.x1));
+      const cy = Math.max(hb.y0, Math.min(p.y, hb.y1));
+      if ((cx - p.x) ** 2 + (cy - p.y) ** 2 > p.r * p.r) continue;
+      p.dead = true;
+      this.applyHit(att, tgt, {
+        dmg: p.dmg, kb: p.kb, launch: p.knockdown ? 5 : 0, hitstun: 20, blockstun: 12, hitstop: p.knockdown ? 9 : 4,
+        knockdown: p.knockdown, kind: p.kind, heavy: p.knockdown, x: p.x, y: p.y,
+      });
+      this.emit({ t: 'projDie', kind: p.kind, x: p.x, y: p.y });
+    }
+    // vastakkaiset ammukset kumoavat toisensa
+    const live = this.projectiles.filter((p) => !p.dead && p.kind !== 'raisin' && p.kind !== 'shockwave');
+    for (let i = 0; i < live.length; i++) {
+      for (let j = i + 1; j < live.length; j++) {
+        const p = live[i], q = live[j];
+        if (p.owner === q.owner || p.dead || q.dead) continue;
+        if ((p.x - q.x) ** 2 + (p.y - q.y) ** 2 < (p.r + q.r) ** 2) {
+          if (p.kind === 'fireball' && q.kind === 'carrot') q.dead = true;
+          else if (q.kind === 'fireball' && p.kind === 'carrot') p.dead = true;
+          else {
+            p.dead = true;
+            q.dead = true;
+          }
+          this.emit({ t: 'projDie', kind: p.kind, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+        }
+      }
+    }
+    this.projectiles = this.projectiles.filter((p) => !p.dead);
+  }
+
+  private checkRoundEnd(): void {
+    const [a, b] = this.f;
+    if (!a.alive || !b.alive) {
+      this.phase = 'ko';
+      this.phaseTime = 0;
+      if (!a.alive && !b.alive) {
+        this.winner = -1;
+        this.emit({ t: 'announce', text: 'TUPLATYRMÄYS!', style: 'ko' });
+      } else {
+        this.winner = a.alive ? 0 : 1;
+        this.emit({ t: 'ko', loser: a.alive ? 1 : 0 });
+        this.emit({ t: 'announce', text: 'TYRMÄYS!', style: 'ko' });
+      }
+      return;
+    }
+    if (this.timer <= 0) {
+      this.phase = 'timeup';
+      this.phaseTime = 0;
+      const ra = a.hp / a.maxHp, rb = b.hp / b.maxHp;
+      this.winner = Math.abs(ra - rb) < 0.001 ? -1 : ra > rb ? 0 : 1;
+      this.emit({ t: 'announce', text: 'AIKA LOPPUI!', style: 'ko' });
+      for (const f of this.f) if (f.actionable) f.setState('idle');
+    }
+  }
+
+  private endRound(): void {
+    this.phase = 'roundEnd';
+    this.phaseTime = 0;
+    const w = this.winner;
+    if (w !== -1) this.f[w].wins++;
+    this.emit({ t: 'roundOver', winner: w });
+    if (w !== -1) {
+      const wf = this.f[w];
+      const perfect = wf.hp >= wf.maxHp;
+      this.emit({ t: 'announce', text: perfect ? 'TÄYDELLINEN!' : `${wf.def.name.toUpperCase()} VOITTAA`, sub: perfect ? `${wf.def.name} ei saanut naarmuakaan` : undefined, style: 'win' });
+    } else {
+      this.emit({ t: 'announce', text: 'TASAPELI', style: 'win' });
+    }
+    this.winner = -1;
+  }
+
+  /** meter täynnä -> UI näyttää vihjeen */
+  specialReady(i: 0 | 1): boolean {
+    return this.f[i].meter >= MAX_METER;
+  }
+
+  get attackSpecs() {
+    return ATTACKS;
+  }
+}

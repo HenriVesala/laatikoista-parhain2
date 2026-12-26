@@ -1,0 +1,135 @@
+export type CharId = 'lanttu' | 'peruna' | 'porkkana' | 'bataatti' | 'makaroni' | 'maksa';
+export type SpecialKind = 'quake' | 'rush' | 'rockets' | 'fireball' | 'tornado' | 'raisins';
+export type DishKind = 'enamel' | 'glass' | 'ceramic' | 'terracotta' | 'foil' | 'iron';
+export type Garnish = 'crumbs' | 'butter' | 'carrot' | 'pecan' | 'macaroni' | 'raisins';
+
+export interface CharDef {
+  id: CharId;
+  name: string;
+  epithet: string;
+  tag: string;
+  desc: string;
+  food: { base: number; light: number; dark: number; crust: number };
+  dish: { kind: DishKind; color: number; rim: number };
+  mitt: { color: number; pattern: number };
+  /** näyttöarvot 1–10 */
+  power: number;
+  speed: number;
+  jump: number;
+  hp: number;
+  special: { kind: SpecialKind; name: string; desc: string };
+  garnish: Garnish;
+  /** miten hahmo avataan */
+  unlock?: 'challenger' | 'boss';
+  intro: string[];
+  win: string[];
+}
+
+export const CHARACTERS: Record<CharId, CharDef> = {
+  lanttu: {
+    id: 'lanttu',
+    name: 'Lanttulaatikko',
+    epithet: 'Joulupöydän kunkku',
+    tag: 'Vahva',
+    desc: 'Perinteinen joulupöydän kunkku. Iskee kovaa ja armotta – hitaudestaan huolimatta tämä oranssi mötkö on pelätty vastustaja.',
+    food: { base: 0xd9861a, light: 0xeeac4c, dark: 0xa64a0c, crust: 0x8a3a10 },
+    dish: { kind: 'enamel', color: 0xf3f1ea, rim: 0x2a4f9e },
+    mitt: { color: 0xc8202a, pattern: 0xffffff },
+    power: 9, speed: 5, jump: 4, hp: 120,
+    special: { kind: 'quake', name: 'Lanttumaanjäristys', desc: 'Loikka ja jysähdys, joka lähettää shokkiaallon pitkin pöytää.' },
+    garnish: 'crumbs',
+    intro: ['Lanttu ei kumarra ketään.', 'Minä olin täällä ensin.'],
+    win: ['Siinä sinulle siirappia.', 'Kunkku pysyy kunkkuna.', 'Takaisin uuniin, raukka.'],
+  },
+  peruna: {
+    id: 'peruna',
+    name: 'Perunalaatikko',
+    epithet: 'Imelletty sotilas',
+    tag: 'Kestävä',
+    desc: 'Joulupöydän sitkeä sotilas. Imeltynyt ja kärsivällinen – kestää iskuja kuin mikä ja jaksaa taistella pitkään.',
+    food: { base: 0xe9b968, light: 0xf8dca4, dark: 0xb9802f, crust: 0x9a5a1c },
+    dish: { kind: 'glass', color: 0xcfe6ee, rim: 0x9cc3d0 },
+    mitt: { color: 0x2e7d32, pattern: 0xf2e5b5 },
+    power: 6, speed: 5, jump: 6, hp: 132,
+    special: { kind: 'rush', name: 'Imelletty rynnäkkö', desc: 'Panssaroitu syöksy, jota ei pysäytä mikään.' },
+    garnish: 'butter',
+    intro: ['Kuusi tuntia uunissa. Olen valmis.', 'Makeutta ja sisua.'],
+    win: ['Hitaasti hyvä tulee.', 'Imelletty, ei lannistettu.', 'Kestävyys voittaa aina.'],
+  },
+  porkkana: {
+    id: 'porkkana',
+    name: 'Porkkanalaatikko',
+    epithet: 'Salamannopea makea',
+    tag: 'Nopea',
+    desc: 'Salamannopea makea taistelija. Väistelee ja iskee ennen kuin vastustaja ehtii reagoida. Nopeus on valttia!',
+    food: { base: 0xf2762a, light: 0xffa060, dark: 0xc4501a, crust: 0x8a3410 },
+    dish: { kind: 'ceramic', color: 0xfff6e8, rim: 0xe2531c },
+    mitt: { color: 0xffc107, pattern: 0x6d4c41 },
+    power: 5, speed: 9, jump: 9, hp: 102,
+    special: { kind: 'rockets', name: 'Porkkanaraketit', desc: 'Kolmen porkkanatikun sarja suoraan naamaan.' },
+    garnish: 'carrot',
+    intro: ['Yritä pysyä perässä!', 'Riisiä, porkkanaa ja raivoa.'],
+    win: ['Liian hidas!', 'Vitamiinit tekivät tehtävänsä.', 'Seuraava, kiitos!'],
+  },
+  bataatti: {
+    id: 'bataatti',
+    name: 'Bataattilaatikko',
+    epithet: 'Kaukomaan haastaja',
+    tag: 'Eksoottinen',
+    desc: 'Eksoottinen haastaja kaukaisilta mailta. Pekaanipähkinöitä ja tulisuutta – voima ja nopeus vaarallisena yhdistelmänä.',
+    food: { base: 0xf58a2a, light: 0xffb870, dark: 0xc8601a, crust: 0x6e3a14 },
+    dish: { kind: 'terracotta', color: 0xb5562e, rim: 0x8e3d1d },
+    mitt: { color: 0x7b1fa2, pattern: 0xffd54f },
+    power: 7, speed: 7, jump: 7, hp: 110,
+    special: { kind: 'fireball', name: 'Tulinen bataatti', desc: 'Hehkuva bataattipallo, joka kaataa kenet tahansa.' },
+    garnish: 'pecan',
+    unlock: 'challenger',
+    intro: ['Tulin tänne asti vain tätä varten.', 'Uusi maku, uusi kunkku.'],
+    win: ['Perinteet kumoon!', 'Maistuiko eksotiikka?', 'Pekaanit eivät valehtele.'],
+  },
+  makaroni: {
+    id: 'makaroni',
+    name: 'Makaronilaatikko',
+    epithet: 'Kutsumaton arkiruoka',
+    tag: 'Arkinen',
+    desc: 'Arkiruoka, jota kukaan ei kutsunut jouluun. Folionvuoassa, katkerana ja täynnä jauhelihaa – ja aikoo jäädä.',
+    food: { base: 0xf2c75c, light: 0xffe08a, dark: 0xc08f2c, crust: 0xb06a1a },
+    dish: { kind: 'foil', color: 0xc9ccd1, rim: 0xe5e8ec },
+    mitt: { color: 0x37474f, pattern: 0xff7043 },
+    power: 7, speed: 6, jump: 5, hp: 122,
+    special: { kind: 'tornado', name: 'Makaronimyrsky', desc: 'Pyörivä makaronipyörre, joka iskee monta kertaa.' },
+    garnish: 'macaroni',
+    unlock: 'challenger',
+    intro: ['Joka tiistai minä. Nyt myös jouluna.', 'Ketsuppia, kiitos.'],
+    win: ['Arki voittaa aina.', 'Huomenna taas minua.', 'Kukaan ei syö sinua kuitenkaan.'],
+  },
+  maksa: {
+    id: 'maksa',
+    name: 'Maksalaatikko',
+    epithet: 'Rusinaruhtinas',
+    tag: 'Pomo',
+    desc: 'Vanha ja pelätty valtias, rusinoiden ja puolukkahillon ruhtinas. Jakaa kansan kahtia ja lyö kuin rautapata.',
+    food: { base: 0x6b3a2a, light: 0x8f5440, dark: 0x40211a, crust: 0x2b140e },
+    dish: { kind: 'iron', color: 0x2c2c30, rim: 0x47474d },
+    mitt: { color: 0x8b0000, pattern: 0xffd700 },
+    power: 8, speed: 4, jump: 5, hp: 122,
+    special: { kind: 'raisins', name: 'Rusinasade', desc: 'Taivaalta sataa kovia, kiukkuisia rusinoita.' },
+    garnish: 'raisins',
+    unlock: 'boss',
+    intro: ['Puolet teistä vihaavat minua. Toinen puoli pelkää.', 'Rusinat valmiina.'],
+    win: ['Puolukkahilloa haavoihin.', 'Rusinaruhtinas ei häviä.', 'Polvistukaa, laatikot.'],
+  },
+};
+
+export const ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana', 'bataatti', 'makaroni', 'maksa'];
+export const BASE_ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana'];
+
+/** Pelilogiikan johdetut arvot näyttöarvoista */
+export function derived(def: CharDef) {
+  return {
+    walkSpeed: 2.6 + def.speed * 0.4,
+    jumpVel: 9.6 + def.jump * 0.55,
+    dmgMul: 0.62 + def.power * 0.075,
+    weight: 0.7 + def.power * 0.05,
+  };
+}
