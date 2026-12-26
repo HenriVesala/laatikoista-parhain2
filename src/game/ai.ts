@@ -91,6 +91,20 @@ export class AI {
 
     if (--this.planTimer <= 0) this.choosePlan(me, opp, dist);
 
+    // Tähtiloikka: ilmassa vastustajan yllä, maasta hypätään ensin kohti
+    if (me.meter >= MAX_METER && me.def.special.kind === 'leap' && this.cooldown <= 0) {
+      if (me.state === 'air' && me.stateTime > 4 && Math.abs(opp.x - me.x) < 2.2 && me.vy < 5 && opp.grounded && Math.random() < 0.15 + c.special * 0.5) {
+        inp.specialP = true;
+        this.cooldown = 40;
+        return inp;
+      }
+      if (me.actionable && dist < 3.5 && Math.random() < c.special * 0.05) {
+        inp.jumpP = true;
+        inp.up = true;
+        inp[toward] = true;
+        return inp;
+      }
+    }
     // joulumieli täynnä
     if (me.meter >= MAX_METER && me.actionable && this.cooldown <= 0 && Math.random() < c.special * 0.08) {
       const kind = me.def.special.kind;
@@ -98,7 +112,7 @@ export class AI {
         (kind === 'rockets' || kind === 'fireball') ? dist > 1.5 :
         kind === 'mash' ? dist > 1.2 && dist < 7.5 :
         kind === 'dash' ? dist < 5 :
-        kind === 'leap' ? dist > 1 && dist < 8 && opp.grounded :
+        kind === 'leap' ? false :
         kind === 'cloud' ? dist < 4 :
         kind === 'raisins' ? true :
         kind === 'quake' ? dist < 4.5 && opp.grounded :

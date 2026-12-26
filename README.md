@@ -29,7 +29,7 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   | Lanttu | Lanttumaanjäristys – jysähdys ja shokkiaallot | Lanttumoukari – hidas yläisku, kuivattaa torjujan |
   | Peruna | Imelletty rynnäkkö – panssaroitu syöksy | Imelletty kuori – vastaisku |
   | Porkkana | Salamaryntäys – neljä ohitusta vastustajan läpi | Porkkanaraketit |
-  | Bataatti | Tähtiloikka – laskeutuminen tainnuttaa | Tulinen bataatti |
+  | Bataatti | Tähtiloikka – ilmassa: tainnuttava päällehyppy | Tulinen bataatti |
   | Makaroni | Makaronimyrsky | Ketsuppisuihku – vie Joulumieltä |
   | Liha-peruna | Soseläjäys – liimaa hitaaksi | Kauhannosto – pudottaa hyppääjät |
   | Kaali | Kaalipilvi – katku kalvaa | Hauduttelu – palauttaa kestävyyttä |

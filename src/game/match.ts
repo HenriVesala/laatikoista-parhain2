@@ -1,6 +1,6 @@
 import { emptyInput, type InputFrame } from '../core/input';
 import { SPECIAL_HIT_KINDS, type CharId } from './characters';
-import { ARENA_HALF, ATTACKS, BODY_H, DT, Fighter, GRAVITY, HALF_W, MAX_METER } from './fighter';
+import { ARENA_HALF, ATTACKS, BODY_H, DT, Fighter, HALF_W, MAX_METER } from './fighter';
 
 export const ROUND_TIME = 60;
 export const WINS_NEEDED = 2;
@@ -515,27 +515,43 @@ export class Match {
         break;
       }
       case 'leap': {
-        if (t < 8) {
-          f.vx = 0;
+        // ilmasta alas syöksyvä tähti: kuin päällehyppy, mutta kovempi ja tainnuttava
+        if (t < 6) {
+          f.vy = Math.max(f.vy, 1.5);
+          f.vx *= 0.8;
           break;
         }
-        if (t === 8) {
-          const vy = 15, T = (2 * vy) / GRAVITY;
-          const tx = Math.max(-ARENA_HALF + 1, Math.min(ARENA_HALF - 1, opp.x + opp.vx * T * 0.4));
-          f.vy = vy;
-          f.vx = Math.max(-11, Math.min(11, (tx - f.x) / T));
-          f.grounded = false;
-        }
-        if (t > 10 && f.grounded) {
-          this.emit({ t: 'shake', amount: 0.4 });
+        if (!f.grounded) {
+          f.vx = Math.max(-6, Math.min(6, (opp.x - f.x) * 3));
+          if (f.specialHits === 0 && f.vy <= 0 && opp.invuln <= 0 && opp.state !== 'ko') {
+            const top = opp.y + (opp.state === 'knockdown' && opp.grounded ? 0.8 : BODY_H);
+            if (Math.abs(f.x - opp.x) < HALF_W * 1.8 && f.y <= top + 0.3 && f.y >= top - 0.6) {
+              f.specialHits = 1;
+              const fall = Math.max(0, f.stompStartY - f.y + top);
+              this.applyHit(f, opp, {
+                dmg: 12 + Math.min(fall, 4) * 2.5, kb: 2, launch: 0, hitstun: 24, blockstun: 0, hitstop: 10, unblockable: true,
+                stun: 75, kind: 'leap', heavy: true, x: opp.x, y: top,
+              });
+              this.emit({ t: 'shake', amount: 0.4 });
+              f.setState('air');
+              f.vy = 9;
+              f.vx = (f.x >= opp.x ? 1 : -1) * 3;
+              f.grounded = false;
+              break;
+            }
+          }
+          if (t > 150) f.setState('air');
+        } else {
+          // ohi pään: jysähdys maahan tainnuttaa vieressä seisovan heikommin
+          this.emit({ t: 'shake', amount: 0.35 });
           this.emit({ t: 'cue', who: side, cue: 'bigland', x: f.x, y: 0 });
-          if (Math.abs(opp.x - f.x) < 2.3 && opp.grounded && opp.invuln <= 0 && opp.state !== 'ko') {
-            this.applyHit(f, opp, { dmg: 17, kb: 2, launch: 0, hitstun: 20, blockstun: 0, hitstop: 8, unblockable: true, stun: 75, kind: 'leap', heavy: true, x: opp.x, y: 1.0 });
+          if (Math.abs(opp.x - f.x) < 1.6 && opp.grounded && opp.invuln <= 0 && opp.state !== 'ko') {
+            this.applyHit(f, opp, { dmg: 8, kb: 2, launch: 0, hitstun: 20, blockstun: 0, hitstop: 8, unblockable: true, stun: 55, kind: 'leap', heavy: true, x: opp.x, y: 1.0 });
           }
           f.vx = 0;
           f.setState('recover');
           f.stunFrames = 16;
-        } else if (t > 120) f.setState('idle');
+        }
         break;
       }
       case 'slam': {
@@ -623,7 +639,7 @@ export class Match {
       }
       case 'cloud': {
         if (t === 16) {
-          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 2.15, kb: 0, knockdown: false, life: 300 });
+          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 2.45, kb: 0, knockdown: false, life: 300 });
         }
         if (t >= 34) f.setState('idle');
         break;

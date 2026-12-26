@@ -94,7 +94,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     dish: { kind: 'terracotta', color: 0xb5562e, rim: 0x8e3d1d },
     mitt: { color: 0x7b1fa2, pattern: 0xffd54f },
     power: 7, speed: 7, jump: 10, juice: 3, guard: 3, hp: 104,
-    special: { kind: 'leap', name: 'Tähtiloikka', desc: 'Valtava loikka vastustajan luo. Jysähtävä laskeutuminen tainnuttaa hetkeksi.' },
+    special: { kind: 'leap', name: 'Tähtiloikka', desc: 'Ilmassa tehtävä tähtisyöksy alas: kovempi kuin päällehyppy ja tainnuttaa hetkeksi.' },
     special2: { kind: 'fireball', name: 'Tulinen bataatti', desc: 'Hehkuva bataattipallo, joka kaataa kenet tahansa.' },
     garnish: 'pecan',
     unlock: 'secret',

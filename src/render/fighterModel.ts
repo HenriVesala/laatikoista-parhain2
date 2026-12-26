@@ -608,10 +608,11 @@ export class FighterView {
           rH.set(-1.0, 0.85, 0.45);
           legSwing = Math.sin(time * 55) * 0.9;
         } else if (kind === 'leap') {
-          sy = t < 8 ? 0.78 : 1.05;
-          fH.set(0.6, t < 8 ? 0.8 : 2.0, 0.3);
-          rH.set(-0.6, t < 8 ? 0.8 : 2.0, 0.3);
-          spinY = t > 8 && !f.grounded ? (t - 8) * 0.24 : 0;
+          // tähtenä pyörien alas
+          sy = 1.05;
+          fH.set(0.7, 2.0, 0.3);
+          rH.set(-0.7, 2.0, 0.3);
+          spinY = !f.grounded ? t * 0.4 : 0;
         } else if (kind === 'slam') {
           if (t < 15) {
             sy = 1 + Math.min(1, t / 14) * 0.08;

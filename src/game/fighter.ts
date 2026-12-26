@@ -183,7 +183,8 @@ export class Fighter {
       const dirIn = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
       // ↓ + erikois: Joulumieli-erikoisisku (täysi mittari)
       if (inp.specialP && inp.block) {
-        if (this.meter >= MAX_METER) {
+        // Tähtiloikka tehdään ilmassa, ei maasta
+        if (this.meter >= MAX_METER && this.def.special.kind !== 'leap') {
           this.spec2 = false;
           this.meter = 0;
           this.specialHits = 0;
@@ -239,6 +240,17 @@ export class Fighter {
       this.vx += dirIn * 14 * DT;
       const cap = st.walkSpeed * 1.05;
       this.vx = Math.max(-cap, Math.min(cap, this.vx));
+      // Tähtiloikka: ilmassa erikois täydellä Joulumielellä -> tainnuttava päällehyppy
+      if (inp.specialP && this.meter >= MAX_METER && this.def.special.kind === 'leap' && this.stateTime > 3) {
+        this.spec2 = false;
+        this.meter = 0;
+        this.specialHits = 0;
+        this.setState('special');
+        this.setExpr('focus', 40);
+        this.stompStartY = this.y;
+        cues.push('special');
+        return;
+      }
       if (inp.heavyP) {
         const ok = this.spend(STOMP_COST);
         this.setState('stomp');
@@ -290,7 +302,8 @@ export class Fighter {
   physics(cues: string[]): void {
     const wasGrounded = this.grounded;
     if (!this.grounded) {
-      const g = this.state === 'stomp' ? GRAVITY * 2.6 : GRAVITY;
+      const diving = this.state === 'stomp' || (this.state === 'special' && this.activeSpecial === 'leap' && this.stateTime > 6);
+      const g = diving ? GRAVITY * 2.6 : GRAVITY;
       this.vy -= g * DT;
     }
     this.x += this.vx * DT;

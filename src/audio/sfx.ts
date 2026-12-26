@@ -121,9 +121,8 @@ export const sfx = {
         for (let i = 0; i < 4; i++) noise(0.12, 0.35, 'bandpass', 1200, 4000, 2, t + 0.13 + i * 0.18);
         break;
       case 'leap':
-        tone('triangle', 220, 880, 0.5, 0.18, t + 0.12);
-        tone('sawtooth', 60, 30, 0.6, 0.35, t + 0.95);
-        noise(0.6, 0.5, 'lowpass', 500, 60, 1, t + 0.95);
+        // vihellys alas
+        tone('triangle', 1400, 300, 0.4, 0.16, t + 0.05);
         break;
       case 'slam':
         tone('sawtooth', 90, 40, 0.5, 0.35, t + 0.27);
