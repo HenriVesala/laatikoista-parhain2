@@ -790,7 +790,7 @@ export class Game {
         box.innerHTML = lock
           ? `<div class="who">${versus ? `PELAAJA ${p + 1}` : 'LUKITTU'}</div><h3>???</h3><p>${d.unlock === 'boss' ? 'Kiipeä tikapuiden huipulle ja voita Rusinaruhtinas avataksesi.' : d.unlock === 'secret' ? `Salainen haastaja. Yksinpelissä: ${esc((d.hint ?? '').toLowerCase())}, niin se ilmestyy tikapuille. Voita se, niin saat sen käyttöösi.` : 'Tämä laatikko ilmestyy yksinpelin tikapuille haastajaksi. Voita se, niin saat sen käyttöösi.'}</p>`
           : `<div class="who">${versus ? `PELAAJA ${p + 1}` : d.tag.toUpperCase()}</div><h3>${esc(d.name)}</h3><div class="ep">${esc(d.epithet)}</div><p>${esc(d.desc)}</p>
-            ${statBar('Voima', d.power)}${statBar('Nopeus', d.speed)}${statBar('Hyppy', d.jump)}${statBar('Kestävyys', d.hp, 140)}
+            ${statBar('Voima', d.power)}${statBar('Nopeus', d.speed)}${statBar('Hyppy', d.jump)}${statBar('Mehevyys', d.juice)}${statBar('Kestävyys', d.hp, 140)}
             <div class="special"><b>${esc(d.special.name)}</b> – ${esc(d.special.desc)}</div>
             ${this.confirmed[p] ? '<div class="ready">VALMIS!</div>' : ''}`;
         const x = versus ? (p === 0 ? -1.4 : 1.4) : 0;

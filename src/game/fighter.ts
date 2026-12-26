@@ -329,8 +329,8 @@ export class Fighter {
     if (this.state === 'block') {
       this.stamina = Math.max(0, this.stamina - 5 * DT);
       if (this.stamina <= 0) this.setState('idle');
-    } else if (this.sinceSpend > 32 && this.state !== 'dizzy') {
-      this.stamina = Math.min(MAX_STAMINA, this.stamina + 38 * DT);
+    } else if (this.sinceSpend > this.stats.juiceDelay && this.state !== 'dizzy') {
+      this.stamina = Math.min(MAX_STAMINA, this.stamina + this.stats.juiceRegen * DT);
     }
 
     switch (this.state) {
