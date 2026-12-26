@@ -41,6 +41,7 @@ export type GameEvent =
   | { t: 'counter'; who: 0 | 1; x: number; y: number }
   | { t: 'stunned'; who: 0 | 1; x: number; y: number }
   | { t: 'heal'; who: 0 | 1; x: number; y: number }
+  | { t: 'swapped'; a: 0 | 1; x0: number; x1: number }
   | { t: 'roundStart'; round: number }
   | { t: 'fight' }
   | { t: 'roundOver'; winner: 0 | 1 | -1 }
@@ -445,7 +446,8 @@ export class Match {
           f.vx = f.facing * 13;
           if (f.specialHits === 0 && Math.abs(opp.x - f.x) < HALF_W * 2 + 0.25 && Math.abs(opp.y - f.y) < 1.2 && opp.invuln <= 0 && opp.state !== 'ko') {
             f.specialHits = 1;
-            this.applyHit(f, opp, { dmg: 17, kb: 9, launch: 6, hitstun: 30, blockstun: 18, hitstop: 10, knockdown: true, kind: 'rush', heavy: true, x: (f.x + opp.x) / 2, y: f.y + 0.8 });
+            this.applyHit(f, opp, { dmg: 24, kb: 17, launch: 7, hitstun: 30, blockstun: 18, hitstop: 12, knockdown: true, kind: 'rush', heavy: true, x: (f.x + opp.x) / 2, y: f.y + 0.8 });
+            this.emit({ t: 'shake', amount: 0.4 });
             f.vx = f.facing * 1;
             f.setState('recover');
             f.stunFrames = 18;
@@ -465,7 +467,7 @@ export class Match {
       }
       case 'fireball': {
         if (t === 16) {
-          this.spawn({ owner: side, kind: 'fireball', x: f.x + f.facing * 0.9, y: 0.85, vx: f.facing * 7.5, vy: 0, gravity: 0, r: 0.5, dmg: 19, kb: 7, knockdown: true, life: 140 });
+          this.spawn({ owner: side, kind: 'fireball', x: f.x + f.facing * 0.9, y: 0.85, vx: f.facing * 7.5, vy: 0, gravity: 0, r: 0.5, dmg: 11, kb: 7, knockdown: true, life: 140 });
         }
         if (t >= 38) f.setState('idle');
         break;
@@ -508,7 +510,7 @@ export class Match {
           f.specialHits |= bit;
           const last = pass === 3;
           this.applyHit(f, opp, {
-            dmg: last ? 8 : 4.5, kb: last ? 7 : 1.5, launch: last ? 6 : 0, hitstun: 22, blockstun: 10, hitstop: last ? 9 : 3,
+            dmg: last ? 9 : 5, kb: last ? 7 : 1.5, launch: last ? 6 : 0, hitstun: 22, blockstun: 10, hitstop: last ? 9 : 3,
             knockdown: last, kind: 'dash', heavy: last, x: opp.x, y: opp.y + 0.8,
           });
         }
@@ -569,6 +571,29 @@ export class Match {
         if (t >= 38) f.setState('idle');
         break;
       }
+      case 'swap': {
+        // nopea lyönti; osuessa tai torjuttuna laatikot vaihtavat paikkaa
+        f.vx = 0;
+        if (t === 5 && opp.invuln <= 0 && opp.state !== 'ko') {
+          const front = f.x + f.facing * HALF_W;
+          const dx = (opp.x - front) * f.facing;
+          if (dx > -HALF_W && dx < 1.05 + HALF_W && Math.abs(opp.y - f.y) < 1.2) {
+            const countered = opp.counter && opp.state === 'special';
+            this.applyHit(f, opp, { dmg: 13.5, kb: 3, launch: 0, hitstun: 26, blockstun: 14, hitstop: 7, kind: 'swap', heavy: true, x: front + f.facing * 0.5, y: f.y + 0.9 });
+            if (!countered && f.state === 'special') {
+              const ax = f.x, bx = opp.x;
+              this.emit({ t: 'swapped', a: side, x0: ax, x1: bx });
+              f.x = bx;
+              opp.x = ax;
+              // vastustaja jää selkä Porkkanaan päin, kunnes ehtii kääntyä
+              f.facing = (opp.x >= f.x ? 1 : -1);
+              opp.vx = -opp.vx;
+            }
+          }
+        }
+        if (t >= 20) f.setState('idle');
+        break;
+      }
       case 'counter': {
         f.vx = 0;
         f.counter = t >= 3 && t < 48;
@@ -608,7 +633,7 @@ export class Match {
       case 'stew': {
         f.vx = 0;
         if (t >= 6 && t < 76) {
-          f.hp = Math.min(f.maxHp, f.hp + 0.28);
+          f.hp = Math.min(f.maxHp, f.hp + 0.35);
           f.bruise = Math.max(0, f.bruise - 0.002);
           if (t % 15 === 0) this.emit({ t: 'heal', who: side, x: f.x, y: f.y + 1.7 });
         }
@@ -632,14 +657,14 @@ export class Match {
           const T = (vy + Math.sqrt(vy * vy + 2 * g * (y0 - 0.75))) / g;
           const lead = opp.vx * T * 0.5;
           const vx = Math.max(-8.5, Math.min(8.5, (opp.x + lead - x0) / T));
-          this.spawn({ owner: side, kind: 'mash', x: x0, y: y0, vx: Math.abs(vx) < 1.5 ? f.facing * 1.5 : vx, vy, gravity: g, r: 0.55, dmg: 13, kb: 2.5, knockdown: false, life: 150, slow: 130 });
+          this.spawn({ owner: side, kind: 'mash', x: x0, y: y0, vx: Math.abs(vx) < 1.5 ? f.facing * 1.5 : vx, vy, gravity: g, r: 0.55, dmg: 15, kb: 2.5, knockdown: false, life: 150, slow: 130 });
         }
         if (t >= 40) f.setState('idle');
         break;
       }
       case 'cloud': {
         if (t === 16) {
-          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 2.45, kb: 0, knockdown: false, life: 300 });
+          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 2.7, kb: 0, knockdown: false, life: 360 });
         }
         if (t >= 34) f.setState('idle');
         break;

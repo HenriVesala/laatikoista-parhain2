@@ -8,8 +8,8 @@ export const HALF_W = 0.72;
 export const BODY_H = 1.5;
 export const MAX_STAMINA = 100;
 export const MAX_METER = 100;
-/** toinen erikoisisku vie puolet Mehevyydestä */
-export const SPECIAL2_COST = 50;
+/** erikoislyönti vie kolmanneksen Joulumielestä */
+export const SPECIAL2_COST = MAX_METER / 3;
 
 export type FState =
   | 'intro' | 'idle' | 'walk' | 'air' | 'block' | 'attack' | 'stomp' | 'recover'
@@ -195,10 +195,9 @@ export class Fighter {
           return;
         }
       } else if (inp.specialP && this.grounded) {
-        // erikois yksin: mehevyysisku, vie puolet Mehevyydestä
-        if (this.stamina >= SPECIAL2_COST) {
-          this.stamina -= SPECIAL2_COST;
-          this.sinceSpend = 0;
+        // erikois yksin: erikoislyönti, vie kolmanneksen Joulumielestä
+        if (this.meter >= SPECIAL2_COST - 0.01) {
+          this.meter = Math.max(0, this.meter - SPECIAL2_COST);
           this.spec2 = true;
           this.specialHits = 0;
           this.setState('special');
@@ -207,7 +206,6 @@ export class Fighter {
           this.vx = 0;
           return;
         }
-        cues.push('tired');
       }
       if (inp.heavyP) return this.startAttack('heavy', cues);
       if (inp.lightP) return this.startAttack('light', cues);

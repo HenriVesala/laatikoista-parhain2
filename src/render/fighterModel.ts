@@ -625,6 +625,12 @@ export class FighterView {
             rotZ = -0.3;
             sy = 0.92;
           }
+        } else if (kind === 'swap') {
+          const k = Math.min(1, t / 5);
+          fH.set(0.9 + k * 0.9, 1.05, 0.3);
+          rH.set(-0.5, 1.0, 0.3);
+          rotZ = -0.2 * k;
+          spinY = t > 5 ? Math.min(1, (t - 5) / 8) * Math.PI * 2 : 0;
         } else if (kind === 'counter') {
           // kintaat ristissä kuoren suojana
           sy = 0.94;

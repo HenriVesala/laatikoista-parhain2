@@ -126,15 +126,22 @@ export class AI {
       }
     }
 
-    // mehevyysisku (erikois yksin), maksaa puolet Mehevyydestä
-    if (me.stamina >= 72 && me.actionable && me.grounded && this.cooldown <= 0 && Math.random() < c.special * 0.04) {
+    // vastustaja selkä päin (esim. Vipinävaihdon jälkeen) -> lyö heti, torjunta ei pidä
+    const backTurned = opp.facing !== (me.x >= opp.x ? 1 : -1) && opp.grounded && opp.state !== 'knockdown' && opp.state !== 'ko';
+    if (backTurned && me.actionable && dist < ATTACKS.light.reach && Math.random() < c.combo) {
+      inp.lightP = true;
+      return inp;
+    }
+    // erikoislyönti (erikois yksin), maksaa kolmanneksen Joulumielestä
+    if (me.meter >= MAX_METER / 3 && me.meter < MAX_METER && me.actionable && me.grounded && this.cooldown <= 0 && Math.random() < c.special * 0.015) {
       const k2 = me.def.special2.kind;
       const near = Math.abs(opp.x - me.x) < 2.2;
       const good =
         k2 === 'slam' ? dist < 1.1 && opp.grounded :
+        k2 === 'swap' ? dist < 0.9 :
         k2 === 'counter' ? seen.attacking && dist < 1.6 :
         k2 === 'uppercut' ? (!opp.grounded && near) || opp.state === 'stomp' :
-        k2 === 'stew' ? dist > 3.5 && me.hp < me.maxHp * 0.9 :
+        k2 === 'stew' ? dist > 3 && me.hp < me.maxHp * 0.95 :
         k2 === 'jam' ? dist > 2 && dist < 5 :
         k2 === 'ketchup' ? dist > 1.5 && opp.meter > 40 :
         dist > 1.5;

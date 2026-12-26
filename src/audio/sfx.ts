@@ -117,6 +117,10 @@ export const sfx = {
       case 'tornado':
         for (let i = 0; i < 8; i++) noise(0.14, 0.25, 'bandpass', 600 + (i % 2) * 900, 1800, 2, t + i * 0.13);
         break;
+      case 'swap':
+        noise(0.18, 0.4, 'bandpass', 2500, 600, 2, t + 0.08);
+        tone('square', 900, 1800, 0.08, 0.08, t + 0.08);
+        break;
       case 'dash':
         for (let i = 0; i < 4; i++) noise(0.12, 0.35, 'bandpass', 1200, 4000, 2, t + 0.13 + i * 0.18);
         break;

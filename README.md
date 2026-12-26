@@ -22,13 +22,13 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   vastustajan erikoisiskulla, ja Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää.
 - **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
 - **Kahdeksan laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja kaksi erikoisiskua. Pääisku vaatii täyden
-  Joulumielen ja tehdään puolustus + erikois (↓ + C), mehevyysisku (pelkkä erikois) vie puolet Mehevyydestä:
+  Joulumielen ja tehdään puolustus + erikois (↓ + C), erikoislyönti (pelkkä erikois) vie kolmanneksen Joulumielestä:
 
-  | Laatikko | Erikoisisku (Joulumieli) | Mehevyysisku (½ Mehevyyttä) |
+  | Laatikko | Erikoisisku (täysi Joulumieli) | Erikoislyönti (⅓ Joulumieltä) |
   |---|---|---|
   | Lanttu | Lanttumaanjäristys – jysähdys ja shokkiaallot | Lanttumoukari – hidas yläisku, kuivattaa torjujan |
-  | Peruna | Imelletty rynnäkkö – panssaroitu syöksy | Imelletty kuori – vastaisku |
-  | Porkkana | Salamaryntäys – neljä ohitusta vastustajan läpi | Porkkanaraketit |
+  | Peruna | Imelletty rynnäkkö – panssaroitu syöksy, sinkoaa kauas | Imelletty kuori – vastaisku |
+  | Porkkana | Salamaryntäys – neljä ohitusta vastustajan läpi | Vipinävaihto – nopea lyönti, vaihtaa paikat |
   | Bataatti | Tähtiloikka – ilmassa: tainnuttava päällehyppy | Tulinen bataatti |
   | Makaroni | Makaronimyrsky | Ketsuppisuihku – vie Joulumieltä |
   | Liha-peruna | Soseläjäys – liimaa hitaaksi | Kauhannosto – pudottaa hyppääjät |
@@ -51,7 +51,7 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
 | Puolusta | ↓ / S / Välilyönti | S | ↓ |
 | Kevyt lyönti | Z / F / J | F | , (K) |
 | Raskas / päällehyppy ilmassa | X / G / K | G | . (L) |
-| Mehevyysisku | C / H / L | H | - (Ö) |
+| Erikoislyönti | C / H / L | H | - (Ö) |
 | Erikoisisku (täysi Joulumieli) | ↓ + C | S + H | ↓ + - |
 | Tauko | Esc / P | | |
 

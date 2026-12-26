@@ -42,7 +42,7 @@ interface Preview {
 const ARENA_ORDER: ArenaId[] = ['poyta', 'uuni', 'piha'];
 const NUM_WORDS = ['nolla', 'yksi', 'kaksi', 'kolme', 'neljä', 'viisi', 'kuusi'];
 
-const SOLO_HINT = '<kbd>←</kbd><kbd>→</kbd> liiku · <kbd>↑</kbd> hyppää · <kbd>↓</kbd> puolusta · <kbd>Z</kbd> lyönti · <kbd>X</kbd> raskas · <kbd>C</kbd> mehevyysisku · <kbd>↓</kbd>+<kbd>C</kbd> erikoisisku · ilmassa <kbd>X</kbd> = päällehyppy';
+const SOLO_HINT = '<kbd>←</kbd><kbd>→</kbd> liiku · <kbd>↑</kbd> hyppää · <kbd>↓</kbd> puolusta · <kbd>Z</kbd> lyönti · <kbd>X</kbd> raskas · <kbd>C</kbd> erikoislyönti · <kbd>↓</kbd>+<kbd>C</kbd> erikoisisku · ilmassa <kbd>X</kbd> = päällehyppy';
 const VS_HINT = 'P1: <kbd>WASD</kbd> + <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd> &nbsp;·&nbsp; P2: <kbd>nuolet</kbd> + <kbd>,</kbd><kbd>.</kbd><kbd>-</kbd>';
 
 function shuffle<T>(a: T[]): T[] {
@@ -292,6 +292,10 @@ export class Game {
     const m = this.match!;
     const demo = this.mode === 'demo';
     switch (e.t) {
+      case 'swapped':
+        for (const x of [e.x0, e.x1]) this.fx.puff(x, 0.9, 0.2, 0xffa060, 1.4, 0.4, 0.35, true);
+        this.fx.popText((e.x0 + e.x1) / 2, 2.2, 'custom', 'VIUH!', '#ffa060');
+        break;
       case 'counter':
         this.fx.popText(e.x, e.y + 0.8, 'custom', 'VASTAISKU!', '#ffd35a');
         this.fx.sparks(e.x, e.y, 0xffe08a, 16);
@@ -653,7 +657,7 @@ export class Game {
           <tr><td>Kevyt lyönti</td><td><kbd>Z</kbd>, <kbd>F</kbd> tai <kbd>J</kbd> – vuorotellen kummallakin patakintaalla</td></tr>
           <tr><td>Raskas tuplanyrkki</td><td><kbd>X</kbd>, <kbd>G</kbd> tai <kbd>K</kbd></td></tr>
           <tr><td>Päällehyppy</td><td>raskas lyönti ilmassa – ei voi torjua, korkeampi hyppy = kovempi isku</td></tr>
-          <tr><td>Mehevyysisku</td><td><kbd>C</kbd>, <kbd>H</kbd> tai <kbd>L</kbd>, vie puolet Mehevyydestä</td></tr>
+          <tr><td>Erikoislyönti</td><td><kbd>C</kbd>, <kbd>H</kbd> tai <kbd>L</kbd>, vie kolmanneksen Joulumielestä</td></tr>
           <tr><td>Erikoisisku</td><td>puolustus + erikois (<kbd>↓</kbd>+<kbd>C</kbd>) kun Joulumieli on täynnä</td></tr>
           <tr><td>Tauko</td><td><kbd>Esc</kbd> tai <kbd>P</kbd></td></tr>
         </table>
@@ -666,7 +670,7 @@ export class Game {
         <h3>Mittarit</h3>
         <p><b>Mehevyys</b> kuluu lyönneistä, hypyistä ja puolustamisesta. Kuiva laatikko lyö puolella teholla – ja jos mehevyys loppuu kesken torjunnan, puolustus lässähtää.</p>
         <p><b>Joulumieli</b> kertyy osumista ja torjunnoista. Täysi mittari vapauttaa laatikon oman erikoisiskun.</p>
-        <p><b>Mehevyysisku</b> on jokaisen laatikon toinen erikoisisku. Se ei vaadi Joulumieltä, mutta vie puolet Mehevyydestä – Mehevyyspalkin keskiviiva näyttää, milloin se on käytettävissä.</p>
+        <p><b>Erikoislyönti</b> on jokaisen laatikon toinen erikoisisku. Se vie kolmanneksen Joulumielestä – Joulumielipalkin jakoviivat näyttävät, montako lyöntiä on käytettävissä. Täysi mittari kannattaa ehkä säästää erikoisiskuun.</p>
         <p>Ottelut ratkaistaan kahdella voitetulla erällä. Tikapuiden huipulla odottaa Rusinaruhtinas – ja matkalla voi ilmaantua uusia haastajia.</p>
         <div class="row" style="margin-top:16px"><button class="btn">Takaisin</button></div>
       </div></div>`, null);
@@ -819,7 +823,7 @@ export class Game {
           : `<div class="who">${versus ? `PELAAJA ${p + 1}` : d.tag.toUpperCase()}</div><h3>${esc(d.name)}</h3><div class="ep">${esc(d.epithet)}</div><p>${esc(d.desc)}</p>
             ${statBar('Voima', d.power)}${statBar('Nopeus', d.speed)}${statBar('Hyppy', d.jump)}${statBar('Mehevyys', d.juice)}${statBar('Torjunta', d.guard)}${statBar('Kestävyys', d.hp, 140)}
             <div class="special"><b>${esc(d.special.name)}</b> <small>(${d.special.kind === 'leap' ? 'ilmassa erikois' : '↓ + erikois'}, täysi Joulumieli)</small> – ${esc(d.special.desc)}</div>
-            <div class="special s2"><b>${esc(d.special2.name)}</b> <small>(erikois, ½ Mehevyyttä)</small> – ${esc(d.special2.desc)}</div>
+            <div class="special s2"><b>${esc(d.special2.name)}</b> <small>(erikois, ⅓ Joulumieltä)</small> – ${esc(d.special2.desc)}</div>
             ${this.confirmed[p] ? '<div class="ready">VALMIS!</div>' : ''}`;
         const x = versus ? (p === 0 ? -1.4 : 1.4) : 0;
         if (lock) {
