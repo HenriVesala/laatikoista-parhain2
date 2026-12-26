@@ -822,7 +822,7 @@ export class Game {
             const d = CHARACTERS[id];
             const lock = !unlocked.has(id);
             const tr = lock ? null : trophyOf(id);
-            return `<div class="card ${lock ? 'locked' : ''}" data-id="${id}">${tr ? `<i class="trophy" title="${tr === 'crown' ? 'Laatikoista parhain -cupin voittaja' : 'Joululaatikko-cupin voittaja'}">${tr === 'crown' ? '👑' : '🎅'}</i>` : ''}${portrait(d, lock)}<span>${lock ? '???' : esc(d.name)}</span><small>${lock ? (d.unlock === 'boss' ? 'Voita pomo cupissa' : d.unlock === 'secret' ? esc(d.hint ?? '') : 'Voita haastaja') : d.tag}</small></div>`;
+            return `<div class="card ${lock ? 'locked' : ''}" data-id="${id}">${tr ? `<i class="trophy" title="${tr === 'crown' ? 'Laatikoista parhain -cupin voittaja' : 'Joululaatikko-cupin voittaja'}">${tr === 'crown' ? '👑' : '🎅'}</i>` : ''}${portrait(d, lock)}<span>${lock ? '???' : esc(d.name)}</span><small>${lock ? (d.unlock === 'boss' ? 'Voita cupin taso 3' : d.unlock === 'secret' ? esc(d.hint ?? '') : 'Voita haastaja') : d.tag}</small></div>`;
           }).join('')}</div>
           <div class="hint">${versus ? 'P1: <kbd>A</kbd><kbd>D</kbd> + <kbd>F</kbd> &nbsp;·&nbsp; P2: <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd> &nbsp;·&nbsp; <kbd>G</kbd>/<kbd>.</kbd> peru' : '<kbd>←</kbd><kbd>→</kbd> valitse · <kbd>Enter</kbd> vahvista'} · <kbd>Esc</kbd> takaisin</div>
         </div>
@@ -844,7 +844,7 @@ export class Game {
         const lock = !unlocked.has(id);
         const box = infos[p]!;
         box.innerHTML = lock
-          ? `<div class="who">${versus ? `PELAAJA ${p + 1}` : 'LUKITTU'}</div><h3>???</h3><p>${d.unlock === 'boss' ? 'Rusinaruhtinas odottaa Joululaatikko-cupin lopussa. Voita se avataksesi.' : d.unlock === 'secret' ? `Salainen haastaja. Yksinpelissä: ${esc((d.hint ?? '').toLowerCase())}, niin se haastaa sinut. Voita se, niin saat sen käyttöösi.` : 'Tämä laatikko ilmestyy yksinpelin tikapuille haastajaksi. Voita se, niin saat sen käyttöösi.'}</p>`
+          ? `<div class="who">${versus ? `PELAAJA ${p + 1}` : 'LUKITTU'}</div><h3>???</h3><p>${d.unlock === 'boss' ? 'Rusinaruhtinas odottaa Joululaatikko-cupin tasolla 3. Voita se avataksesi.' : d.unlock === 'secret' ? `Salainen haastaja. Yksinpelissä: ${esc((d.hint ?? '').toLowerCase())}, niin se haastaa sinut. Voita se, niin saat sen käyttöösi.` : 'Tämä laatikko ilmestyy yksinpelin tikapuille haastajaksi. Voita se, niin saat sen käyttöösi.'}</p>`
           : `<div class="who">${versus ? `PELAAJA ${p + 1}` : d.tag.toUpperCase()}</div><h3>${esc(d.name)}</h3><div class="ep">${esc(d.epithet)}</div><p>${esc(d.desc)}</p>
             ${statBar('Voima', d.power)}${statBar('Nopeus', d.speed)}${statBar('Hyppy', d.jump)}${statBar('Mehevyys', d.juice)}${statBar('Torjunta', d.guard)}${statBar('Kestävyys', d.hp, 140)}
             <div class="special"><b>${esc(d.special.name)}</b> <small>(${d.special.kind === 'leap' ? 'ilmassa erikois' : '↓ + erikois'}, täysi Joulumieli)</small> – ${esc(d.special.desc)}</div>
@@ -1009,6 +1009,15 @@ export class Game {
     return ids.length;
   }
 
+  /** Avaamaton Bataatti-finaali pysyy yllätyksenä, kunnes se on vuorossa. */
+  private hiddenRung(r: Rung, i: number): boolean {
+    return !!r.final && !!r.challenger && !r.done && i > this.ladderIdx;
+  }
+
+  private visibleCount(): number {
+    return this.ladder.filter((r, i) => !this.hiddenRung(r, i)).length;
+  }
+
   private currentRung(): Rung {
     return this.ladder[this.ladderIdx];
   }
@@ -1023,17 +1032,19 @@ export class Game {
     this.loadArena(rung.arena);
     const me = CHARACTERS[this.chars[0]];
     const opp = CHARACTERS[rung.id];
-    const rows = this.ladder.map((r, i) => {
+    const rows = this.ladder.flatMap((r, i) => {
+      if (this.hiddenRung(r, i)) return [];
       const d = CHARACTERS[r.id];
       const known = this.unlockedSet().has(r.id) || i <= this.ladderIdx || r.boss;
-      const lbl = r.final ? 'FINAALI' : r.boss ? 'POMO' : r.challenger ? 'HAASTAJA' : `TASO ${r.level}`;
+      const tier = this.ladder.filter((x) => !x.challenger).indexOf(r) + 1;
+      const lbl = r.final ? 'FINAALI' : r.boss ? (this.cup === 'joulu' ? `TASO ${tier}` : 'POMO') : r.challenger ? 'HAASTAJA' : `TASO ${r.level}`;
       return `<div class="rung ${i === this.ladderIdx ? 'cur' : ''} ${r.done || r.skipped ? 'done' : ''}">${portrait(d, !known)}<div><b>${known ? esc(d.name) + (r.shadow ? ' (varjo)' : '') : '???'}</b><small>${known ? esc(d.epithet) : 'Tuntematon haastaja'} · ${ARENAS[r.arena].name}</small></div><span class="lbl">${lbl}</span></div>`;
     });
     const el = this.setScreen('ladder', `
       <div class="screen dim" style="flex-direction:row;gap:5vw">
         <div class="ladder ${this.ladder.length > 6 ? 'long' : ''}">${rows.join('')}</div>
         <div style="text-align:center;max-width:36vw">
-          <div class="select-title" style="font-size:22px">${CUP_NAME[this.cup]} · ${rung.final ? 'Finaali' : `Ottelu ${this.ladderIdx + 1}/${this.ladder.length}`}</div>
+          <div class="select-title" style="font-size:22px">${CUP_NAME[this.cup]} · ${rung.final ? 'Finaali' : `Ottelu ${this.ladderIdx + 1}/${this.visibleCount()}`}</div>
           <div style="font:900 clamp(20px,2.4vw,34px) var(--head)">${esc(me.name)}</div>
           <div class="vs">VS</div>
           <div style="font:900 clamp(20px,2.4vw,34px) var(--head);color:var(--gold)">${esc(opp.name)}${rung.shadow ? ' (varjo)' : ''}</div>
@@ -1083,7 +1094,7 @@ export class Game {
     const r = this.currentRung();
     this.startFight({
       p1: this.chars[0], p2: r.id, arena: r.arena, cpu: [false, true], levels: [1, r.level],
-      boss: !!r.boss, shadow: !!r.shadow, label: r.final ? 'Finaali' : `Ottelu ${this.ladderIdx + 1}/${this.ladder.length}`,
+      boss: !!r.boss, shadow: !!r.shadow, label: r.final ? 'Finaali' : `Ottelu ${this.ladderIdx + 1}/${this.visibleCount()}`,
     });
   }
 
@@ -1099,7 +1110,7 @@ export class Game {
     this.ais = [cfg.cpu[0] ? new AI(cfg.levels[0]) : null, cfg.cpu[1] ? new AI(cfg.levels[1]) : null];
     const versus = this.mode === 'versus';
     this.humans = [cfg.cpu[0] ? null : versus ? 'p1' : 'solo', cfg.cpu[1] ? null : 'p2'];
-    const labels: [string, string] = versus ? [cfg.cpu[0] ? 'CPU' : 'P1', cfg.cpu[1] ? 'CPU' : 'P2'] : ['Sinä', cfg.boss ? 'Pomo' : 'CPU'];
+    const labels: [string, string] = versus ? [cfg.cpu[0] ? 'CPU' : 'P1', cfg.cpu[1] ? 'CPU' : 'P2'] : ['Sinä', 'CPU'];
     const hint = this.hintShown ? null : versus ? VS_HINT : SOLO_HINT;
     if (!versus || !cfg.cpu[1]) this.hintShown = true;
     this.hud.build(this.match, labels, cfg.label, hint);
@@ -1206,7 +1217,7 @@ export class Game {
           <h1>VOITTO!</h1>
           <div class="quote"><b>${esc(wf.def.name)}:</b> “${esc(quote)}”</div>
           ${secrets ? '<div class="teaser">Joku pöydän perältä on pannut sinut merkille…</div>' : ''}
-          <div class="row"><button class="btn">${last ? 'Palkintojenjakoon' : 'Seuraava ottelu'}</button><button class="btn">Päävalikko</button></div>
+          <div class="row"><button class="btn">${last ? 'Palkintojenjakoon' : this.hiddenRung(this.ladder[this.ladderIdx + 1], this.ladderIdx + 1) ? 'Jatka' : 'Seuraava ottelu'}</button><button class="btn">Päävalikko</button></div>
         </div>`, null);
       const btns = [...el.querySelectorAll<HTMLElement>('.btn')];
       this.keyHandler = this.bindMenu(btns, (i) => {

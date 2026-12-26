@@ -197,7 +197,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     id: 'maksa',
     name: 'Maksalaatikko',
     epithet: 'Rusinaruhtinas',
-    tag: 'Monipuolinen',
+    tag: 'Klassikko',
     desc: 'Vanha ja pelätty valtias, rusinoiden ja puolukkahillon ruhtinas. Jakaa kansan kahtia ja lyö kuin rautapata.',
     food: { base: 0x6b3a2a, light: 0x8f5440, dark: 0x40211a, crust: 0x2b140e },
     dish: { kind: 'iron', color: 0x2c2c30, rim: 0x47474d },
