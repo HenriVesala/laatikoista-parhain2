@@ -42,7 +42,7 @@ interface Preview {
 const ARENA_ORDER: ArenaId[] = ['poyta', 'uuni', 'piha'];
 const NUM_WORDS = ['nolla', 'yksi', 'kaksi', 'kolme', 'neljä', 'viisi', 'kuusi'];
 
-const SOLO_HINT = '<kbd>←</kbd><kbd>→</kbd> liiku · <kbd>↑</kbd> hyppää · <kbd>↓</kbd> puolusta · <kbd>Z</kbd> lyönti · <kbd>X</kbd> raskas · <kbd>C</kbd> erikoisisku · ilmassa <kbd>X</kbd> = päällehyppy';
+const SOLO_HINT = '<kbd>←</kbd><kbd>→</kbd> liiku · <kbd>↑</kbd> hyppää · <kbd>↓</kbd> puolusta · <kbd>Z</kbd> lyönti · <kbd>X</kbd> raskas · <kbd>C</kbd> erikoisisku · <kbd>↓</kbd>+<kbd>C</kbd> mehevyysisku · ilmassa <kbd>X</kbd> = päällehyppy';
 const VS_HINT = 'P1: <kbd>WASD</kbd> + <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd> &nbsp;·&nbsp; P2: <kbd>nuolet</kbd> + <kbd>,</kbd><kbd>.</kbd><kbd>-</kbd>';
 
 function shuffle<T>(a: T[]): T[] {
@@ -234,6 +234,12 @@ export class Game {
       if (this.screen === 'fight' || this.screen === 'pause') this.hud.update(m);
       // savuava laatikko kun kestävyys vähissä
       for (const f of m.f) if (f.hp < f.maxHp * 0.3 && f.hp > 0 && Math.random() < dt * 4) this.fx.steam(f.x, f.y + 1.5);
+      // Salamaryntäyksen jälkikuvat ja Imelletyn kuoren hehku
+      for (let i = 0; i < 2; i++) {
+        const f = m.f[i];
+        if (f.state === 'special' && f.activeSpecial === 'dash' && f.stateTime >= 8) this.fx.puff(f.x, f.y + 0.8, 0, f.def.food.base, 1.3, 0, 0.22);
+        if (f.counter) this.views[i]?.setFlash(0xffd35a, 0.35);
+      }
       // soseen liimaama: valuvaa sosetta jaloissa
       for (const f of m.f) if (f.slow > 0 && Math.random() < dt * 14) this.fx.puff(f.x + (Math.random() - 0.5) * 1.2, f.y + 0.25 + Math.random() * 0.5, 0.5, 0xf7ecc8, 0.3, -0.4, 0.6);
       if (this.mode !== 'demo' && this.screen === 'fight') {
@@ -286,6 +292,19 @@ export class Game {
     const m = this.match!;
     const demo = this.mode === 'demo';
     switch (e.t) {
+      case 'counter':
+        this.fx.popText(e.x, e.y + 0.8, 'custom', 'VASTAISKU!', '#ffd35a');
+        this.fx.sparks(e.x, e.y, 0xffe08a, 16);
+        this.views[e.who]?.setFlash(0xffd35a, 1);
+        if (!demo) sfx.block();
+        break;
+      case 'stunned':
+        this.fx.popText(e.x, e.y, 'custom', 'TAINNUKSISSA!', '#ffe14d');
+        break;
+      case 'heal':
+        this.fx.popText(e.x + (Math.random() - 0.5) * 0.4, e.y, 'custom', '+', '#8fe07a');
+        this.fx.steam(e.x, e.y - 0.2);
+        break;
       case 'poison':
         this.fx.puff(e.x + (Math.random() - 0.5) * 0.6, e.y, 0.4, 0x9fb850, 0.7, 0.8, 0.8);
         if (Math.random() < 0.3) this.fx.popText(e.x, e.y + 0.4, 'custom', pick(['KÖH!', 'HYI!', 'KATKU!']), '#c8e070');
@@ -331,10 +350,10 @@ export class Game {
         const f = m.f[e.who];
         this.views[e.who]?.setFlash(0xffcc55, 1);
         this.fx.sparks(f.x, 1.2, 0xffd35a, 14);
-        this.fx.popText(f.x, 2.2, 'custom', f.def.special.name.toUpperCase(), '#ffd35a');
+        this.fx.popText(f.x, 2.2, 'custom', (f.spec2 ? f.def.special2.name : f.def.special.name).toUpperCase(), f.spec2 ? '#ffb13a' : '#ffd35a');
         this.stage.setBloom(1.4);
         setTimeout(() => this.stage.setBloom(this.arena?.bloom ?? 0.6), 500);
-        if (!demo) sfx.special(f.def.special.kind);
+        if (!demo) sfx.special(f.activeSpecial);
         break;
       }
       case 'spawn':
@@ -398,6 +417,11 @@ export class Game {
       case 'land':
         this.fx.dust(x, 3, dust);
         if (!demo) sfx.land(false);
+        break;
+      case 'bigland':
+        this.fx.dust(x, 16, dust);
+        this.fx.shockwave(x);
+        if (!demo) sfx.land(true);
         break;
       case 'land-hard':
       case 'bounce':
@@ -630,6 +654,7 @@ export class Game {
           <tr><td>Raskas tuplanyrkki</td><td><kbd>X</kbd>, <kbd>G</kbd> tai <kbd>K</kbd></td></tr>
           <tr><td>Päällehyppy</td><td>raskas lyönti ilmassa – ei voi torjua, korkeampi hyppy = kovempi isku</td></tr>
           <tr><td>Erikoisisku</td><td><kbd>C</kbd>, <kbd>H</kbd> tai <kbd>L</kbd> kun Joulumieli on täynnä</td></tr>
+          <tr><td>Mehevyysisku</td><td>puolustus + erikois (<kbd>↓</kbd>+<kbd>C</kbd>), vie puolet Mehevyydestä</td></tr>
           <tr><td>Tauko</td><td><kbd>Esc</kbd> tai <kbd>P</kbd></td></tr>
         </table>
         <h3>Kaksinpeli</h3>
@@ -641,6 +666,7 @@ export class Game {
         <h3>Mittarit</h3>
         <p><b>Mehevyys</b> kuluu lyönneistä, hypyistä ja puolustamisesta. Kuiva laatikko lyö puolella teholla – ja jos mehevyys loppuu kesken torjunnan, puolustus lässähtää.</p>
         <p><b>Joulumieli</b> kertyy osumista ja torjunnoista. Täysi mittari vapauttaa laatikon oman erikoisiskun.</p>
+        <p><b>Mehevyysisku</b> on jokaisen laatikon toinen erikoisisku. Se ei vaadi Joulumieltä, mutta vie puolet Mehevyydestä – Mehevyyspalkin keskiviiva näyttää, milloin se on käytettävissä.</p>
         <p>Ottelut ratkaistaan kahdella voitetulla erällä. Tikapuiden huipulla odottaa Rusinaruhtinas – ja matkalla voi ilmaantua uusia haastajia.</p>
         <div class="row" style="margin-top:16px"><button class="btn">Takaisin</button></div>
       </div></div>`, null);
@@ -793,6 +819,7 @@ export class Game {
           : `<div class="who">${versus ? `PELAAJA ${p + 1}` : d.tag.toUpperCase()}</div><h3>${esc(d.name)}</h3><div class="ep">${esc(d.epithet)}</div><p>${esc(d.desc)}</p>
             ${statBar('Voima', d.power)}${statBar('Nopeus', d.speed)}${statBar('Hyppy', d.jump)}${statBar('Mehevyys', d.juice)}${statBar('Torjunta', d.guard)}${statBar('Kestävyys', d.hp, 140)}
             <div class="special"><b>${esc(d.special.name)}</b> – ${esc(d.special.desc)}</div>
+            <div class="special s2"><b>${esc(d.special2.name)}</b> <small>(↓ + erikois, ½ Mehevyyttä)</small> – ${esc(d.special2.desc)}</div>
             ${this.confirmed[p] ? '<div class="ready">VALMIS!</div>' : ''}`;
         const x = versus ? (p === 0 ? -1.4 : 1.4) : 0;
         if (lock) {
@@ -1245,14 +1272,15 @@ export class Game {
       },
       setHp: (side: 0 | 1, v: number) => this.match && (this.match.f[side].hp = v),
       meter: (side: 0 | 1, v: number) => this.match && (this.match.f[side].meter = v),
-      special: (side: 0 | 1) => {
+      special: (side: 0 | 1, slot: 1 | 2 = 1) => {
         const m = this.match;
         if (!m) return;
-        m.f[side].meter = 100;
         const f = m.f[side];
         f.meter = 0;
         f.specialHits = 0;
+        f.spec2 = slot === 2;
         f.setState('special');
+        m.events.push({ t: 'special', who: side });
       },
       ai: (side: 0 | 1, lvl: number) => (this.ais[side] = new AI(lvl)),
       pose: (side: 0 | 1, st: Fighter['state'], t = 10) => {
@@ -1278,12 +1306,14 @@ export class Game {
       sim: (p1: CharId, p2: CharId, l1 = 3, l2 = 3, boss = false) => {
         const m = new Match({ p1, p2, bossSide: boss ? 1 : undefined });
         const ais = [new AI(l1), new AI(l2)];
-        const stats = { frames: 0, rounds: 0, specials: [0, 0], hits: [0, 0], blocks: 0, stomps: 0, ko: 0, specialKo: 0, slowed: 0, poison: 0, timeups: 0, winner: -1, nan: false, stuck: 0, roundSecs: [] as { w: number; s: number }[] };
+        const stats = { frames: 0, rounds: 0, specials: [0, 0], hits: [0, 0], blocks: 0, stomps: 0, ko: 0, specialKo: 0, slowed: 0, poison: 0, timeups: 0, winner: -1, nan: false, stuck: 0, roundSecs: [] as { w: number; s: number }[], evc: {} as Record<string, number> };
         let lastX = [0, 0], still = 0;
         while (m.phase !== 'matchEnd' && stats.frames < 60 * 60 * 8) {
           m.step([ais[0].think(m.f[0], m.f[1], m), ais[1].think(m.f[1], m.f[0], m)]);
           stats.frames++;
           for (const e of m.events) {
+            const ek = e.t === 'hit' ? `hit:${e.kind}` : e.t === 'special' ? `sp${m.f[e.who].spec2 ? 2 : 1}:${m.f[e.who].activeSpecial}` : e.t;
+            stats.evc[ek] = (stats.evc[ek] ?? 0) + 1;
             if (e.t === 'special') stats.specials[e.who]++;
             if (e.t === 'hit') { stats.hits[e.attacker]++; if (e.kind === 'stomp') stats.stomps++; }
             if (e.t === 'block') stats.blocks++;

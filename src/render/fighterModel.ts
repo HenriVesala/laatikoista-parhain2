@@ -600,8 +600,56 @@ export class FighterView {
         break;
       }
       case 'special': {
-        const kind = f.def.special.kind;
-        if (kind === 'tornado') {
+        const kind = f.activeSpecial;
+        if (kind === 'dash') {
+          // kumarassa, kintaat taakse
+          rotZ = t < 8 ? 0.2 : -0.45;
+          fH.set(-0.9, 1.0, 0.3);
+          rH.set(-1.0, 0.85, 0.45);
+          legSwing = Math.sin(time * 55) * 0.9;
+        } else if (kind === 'leap') {
+          sy = t < 8 ? 0.78 : 1.05;
+          fH.set(0.6, t < 8 ? 0.8 : 2.0, 0.3);
+          rH.set(-0.6, t < 8 ? 0.8 : 2.0, 0.3);
+          spinY = t > 8 && !f.grounded ? (t - 8) * 0.24 : 0;
+        } else if (kind === 'slam') {
+          if (t < 15) {
+            sy = 1 + Math.min(1, t / 14) * 0.08;
+            fH.set(0.2, 2.2, -0.2);
+            rH.set(0.0, 2.15, -0.1);
+            rotZ = 0.18;
+          } else {
+            fH.set(1.4, 0.55, 0.35);
+            rH.set(1.3, 0.5, 0.6);
+            rotZ = -0.3;
+            sy = 0.92;
+          }
+        } else if (kind === 'counter') {
+          // kintaat ristissä kuoren suojana
+          sy = 0.94;
+          fH.set(0.75, 1.15, 0.75);
+          rH.set(0.55, 1.0, 0.85);
+          bob = Math.sin(time * 18) * 0.01;
+        } else if (kind === 'uppercut') {
+          if (t < 6) {
+            sy = 0.85;
+            fH.set(0.9, 0.5, 0.4);
+          } else {
+            sy = 1.06;
+            fH.set(0.75, 2.4, 0.3);
+            rotZ = 0.2;
+          }
+          rH.set(-0.6, 1.0, 0.3);
+        } else if (kind === 'stew') {
+          bob = Math.sin(t * 0.25) * 0.04;
+          fH.set(0.45, 1.0, 0.7);
+          rH.set(-0.45, 1.0, 0.7);
+        } else if (kind === 'jam') {
+          const k = Math.min(1, t / 12);
+          fH.set(1.0 + k * 0.3, 1.1 - k * 0.6, 0.4);
+          rH.set(0.6, 1.0, 0.5);
+          rotZ = -0.15 * k;
+        } else if (kind === 'tornado') {
           this.spin += dt * 26;
           spinY = this.spin;
           fH.set(1.2, 1.0, 0.3);

@@ -117,6 +117,34 @@ export const sfx = {
       case 'tornado':
         for (let i = 0; i < 8; i++) noise(0.14, 0.25, 'bandpass', 600 + (i % 2) * 900, 1800, 2, t + i * 0.13);
         break;
+      case 'dash':
+        for (let i = 0; i < 4; i++) noise(0.12, 0.35, 'bandpass', 1200, 4000, 2, t + 0.13 + i * 0.18);
+        break;
+      case 'leap':
+        tone('triangle', 220, 880, 0.5, 0.18, t + 0.12);
+        tone('sawtooth', 60, 30, 0.6, 0.35, t + 0.95);
+        noise(0.6, 0.5, 'lowpass', 500, 60, 1, t + 0.95);
+        break;
+      case 'slam':
+        tone('sawtooth', 90, 40, 0.5, 0.35, t + 0.27);
+        noise(0.5, 0.5, 'lowpass', 700, 80, 1, t + 0.27);
+        break;
+      case 'counter':
+        tone('sine', 1320, 1320, 0.6, 0.15, t);
+        tone('sine', 1760, 1760, 0.5, 0.1, t + 0.02);
+        break;
+      case 'ketchup':
+        noise(0.25, 0.4, 'bandpass', 800, 300, 2, t + 0.15);
+        break;
+      case 'uppercut':
+        noise(0.3, 0.4, 'bandpass', 400, 2500, 1.5, t + 0.08);
+        break;
+      case 'stew':
+        for (let i = 0; i < 8; i++) tone('sine', 300 + Math.random() * 200, 500, 0.08, 0.06, t + 0.1 + i * 0.15);
+        break;
+      case 'jam':
+        noise(0.3, 0.4, 'lowpass', 900, 200, 1, t + 0.2);
+        break;
       case 'mash':
         // kauhan huitaisu ja märkä lennähdys
         noise(0.35, 0.35, 'bandpass', 500, 1500, 1.2, t + 0.2);

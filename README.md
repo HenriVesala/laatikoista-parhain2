@@ -21,10 +21,20 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   Bataattilaatikko, kun voitat erän alle 18 sekunnissa, Kaalilaatikko, kun voitat erän alle 10 %:n vahingoilla, Liha-perunasoselaatikko, kun tyrmäät
   vastustajan erikoisiskulla, ja Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää.
 - **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
-- **Kahdeksan laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja erikoisisku:
-  Lanttumaanjäristys, Imelletty rynnäkkö, Porkkanaraketit, Tulinen bataatti, Makaronimyrsky,
-  Soseläjäys (liimaa vastustajan hitaaksi), Kaalipilvi (leijuva katku kalvaa kestävyyttä ja Mehevyyttä)
-  ja Rusinasade.
+- **Kahdeksan laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja kaksi erikoisiskua. Pääisku vaatii täyden
+  Joulumielen, toinen (↓ + erikois) vie puolet Mehevyydestä:
+
+  | Laatikko | Erikoisisku (Joulumieli) | Mehevyysisku (½ Mehevyyttä) |
+  |---|---|---|
+  | Lanttu | Lanttumaanjäristys – jysähdys ja shokkiaallot | Lanttumoukari – hidas yläisku, kuivattaa torjujan |
+  | Peruna | Imelletty rynnäkkö – panssaroitu syöksy | Imelletty kuori – vastaisku |
+  | Porkkana | Salamaryntäys – neljä ohitusta vastustajan läpi | Porkkanaraketit |
+  | Bataatti | Tähtiloikka – laskeutuminen tainnuttaa | Tulinen bataatti |
+  | Makaroni | Makaronimyrsky | Ketsuppisuihku – vie Joulumieltä |
+  | Liha-peruna | Soseläjäys – liimaa hitaaksi | Kauhannosto – pudottaa hyppääjät |
+  | Kaali | Kaalipilvi – katku kalvaa | Hauduttelu – palauttaa kestävyyttä |
+  | Maksa | Rusinasade | Puolukka-ansa – hillolätäkkö lattialle |
+
 - **Kolme areenaa:** Joulupöytä (himmeli, kynttilät, kinkku, piparkakkutalo, lumisade ikkunan takana),
   Uunin uumenissa (hehkuvat vastukset, kiertoilmapuhallin, leivinpaperi) ja Lumipiha (revontulet,
   lumilyhdyt, punainen tupa, lumiukko).
@@ -42,6 +52,7 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
 | Kevyt lyönti | Z / F / J | F | , (K) |
 | Raskas / päällehyppy ilmassa | X / G / K | G | . (L) |
 | Erikoisisku | C / H / L | H | - (Ö) |
+| Mehevyysisku | ↓ + C | S + H | ↓ + - |
 | Tauko | Esc / P | | |
 
 Peliohjain: tikku/ristiohjain, A hyppy, X kevyt, Y raskas, B erikois, olkanapit puolustus.

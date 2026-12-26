@@ -1,5 +1,7 @@
 export type CharId = 'lanttu' | 'peruna' | 'porkkana' | 'bataatti' | 'makaroni' | 'lihaperuna' | 'kaali' | 'maksa';
-export type SpecialKind = 'quake' | 'rush' | 'rockets' | 'fireball' | 'tornado' | 'raisins' | 'mash' | 'cloud';
+export type SpecialKind =
+  | 'quake' | 'rush' | 'rockets' | 'fireball' | 'tornado' | 'raisins' | 'mash' | 'cloud'
+  | 'dash' | 'leap' | 'slam' | 'counter' | 'ketchup' | 'uppercut' | 'stew' | 'jam';
 export type DishKind = 'enamel' | 'glass' | 'ceramic' | 'terracotta' | 'foil' | 'iron';
 export type Garnish = 'crumbs' | 'butter' | 'carrot' | 'pecan' | 'macaroni' | 'raisins' | 'mash' | 'cabbage';
 
@@ -22,6 +24,8 @@ export interface CharDef {
   guard: number;
   hp: number;
   special: { kind: SpecialKind; name: string; desc: string };
+  /** toinen erikoisisku: ↓ + erikois, maksaa puolet Mehevyydestä */
+  special2: { kind: SpecialKind; name: string; desc: string };
   garnish: Garnish;
   /** miten hahmo avataan */
   unlock?: 'challenger' | 'boss' | 'secret';
@@ -43,6 +47,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     mitt: { color: 0xc8202a, pattern: 0xffffff },
     power: 10, speed: 5, jump: 4, juice: 5, guard: 6, hp: 124,
     special: { kind: 'quake', name: 'Lanttumaanjäristys', desc: 'Loikka ja jysähdys, joka lähettää shokkiaallon pitkin pöytää.' },
+    special2: { kind: 'slam', name: 'Lanttumoukari', desc: 'Hidas mutta murskaava yläisku. Torjuttunakin se kuivattaa puolustajan.' },
     garnish: 'crumbs',
     intro: ['Lanttu ei kumarra ketään.', 'Minä olin täällä ensin.'],
     win: ['Siinä sinulle siirappia.', 'Kunkku pysyy kunkkuna.', 'Takaisin uuniin, raukka.'],
@@ -58,6 +63,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     mitt: { color: 0x2e7d32, pattern: 0xf2e5b5 },
     power: 6, speed: 5, jump: 6, juice: 6, guard: 9, hp: 128,
     special: { kind: 'rush', name: 'Imelletty rynnäkkö', desc: 'Panssaroitu syöksy, jota ei pysäytä mikään.' },
+    special2: { kind: 'counter', name: 'Imelletty kuori', desc: 'Kuori kovettuu hetkeksi: osuma kimpoaa ja hyökkääjä saa vastaiskun.' },
     garnish: 'butter',
     intro: ['Kuusi tuntia uunissa. Olen valmis.', 'Makeutta ja sisua.'],
     win: ['Hitaasti hyvä tulee.', 'Imelletty, ei lannistettu.', 'Kestävyys voittaa aina.'],
@@ -72,7 +78,8 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     dish: { kind: 'ceramic', color: 0xfff6e8, rim: 0xe2531c },
     mitt: { color: 0xffc107, pattern: 0x6d4c41 },
     power: 5, speed: 9, jump: 8, juice: 6, guard: 5, hp: 108,
-    special: { kind: 'rockets', name: 'Porkkanaraketit', desc: 'Kolmen porkkanatikun sarja suoraan naamaan.' },
+    special: { kind: 'dash', name: 'Salamaryntäys', desc: 'Neljä salamannopeaa ohitusta vastustajan läpi. Torjunta ei auta, kun isku tulee takaa.' },
+    special2: { kind: 'rockets', name: 'Porkkanaraketit', desc: 'Kolmen porkkanatikun sarja suoraan naamaan.' },
     garnish: 'carrot',
     intro: ['Yritä pysyä perässä!', 'Riisiä, porkkanaa ja raivoa.'],
     win: ['Liian hidas!', 'Vitamiinit tekivät tehtävänsä.', 'Seuraava, kiitos!'],
@@ -87,7 +94,8 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     dish: { kind: 'terracotta', color: 0xb5562e, rim: 0x8e3d1d },
     mitt: { color: 0x7b1fa2, pattern: 0xffd54f },
     power: 7, speed: 7, jump: 10, juice: 3, guard: 3, hp: 104,
-    special: { kind: 'fireball', name: 'Tulinen bataatti', desc: 'Hehkuva bataattipallo, joka kaataa kenet tahansa.' },
+    special: { kind: 'leap', name: 'Tähtiloikka', desc: 'Valtava loikka vastustajan luo. Jysähtävä laskeutuminen tainnuttaa hetkeksi.' },
+    special2: { kind: 'fireball', name: 'Tulinen bataatti', desc: 'Hehkuva bataattipallo, joka kaataa kenet tahansa.' },
     garnish: 'pecan',
     unlock: 'secret',
     hint: 'Voita erä alle 18 sekunnissa',
@@ -105,6 +113,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     mitt: { color: 0x37474f, pattern: 0xff7043 },
     power: 8, speed: 8, jump: 2, juice: 9, guard: 2, hp: 116,
     special: { kind: 'tornado', name: 'Makaronimyrsky', desc: 'Pyörivä makaronipyörre, joka iskee monta kertaa.' },
+    special2: { kind: 'ketchup', name: 'Ketsuppisuihku', desc: 'Nopea ketsuppiroiske, joka vie vastustajalta Joulumieltä.' },
     garnish: 'macaroni',
     unlock: 'secret',
     hint: 'Voita 3 ottelua putkeen häviämättä erää',
@@ -122,6 +131,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     mitt: { color: 0x5d4037, pattern: 0xffcc80 },
     power: 8, speed: 3, jump: 3, juice: 4, guard: 7, hp: 144,
     special: { kind: 'mash', name: 'Soseläjäys', desc: 'Kaareva kauhallinen kuumaa sosetta, joka liimaa vastustajan hitaaksi.' },
+    special2: { kind: 'uppercut', name: 'Kauhannosto', desc: 'Ylöspäin heilautettu kauha, joka pudottaa hyppääjät ja päällehyppijät.' },
     garnish: 'mash',
     unlock: 'secret',
     hint: 'Tyrmää vastustaja erikoisiskulla',
@@ -139,6 +149,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     mitt: { color: 0x6b8e23, pattern: 0xffffff },
     power: 4, speed: 5, jump: 5, juice: 10, guard: 8, hp: 112,
     special: { kind: 'cloud', name: 'Kaalipilvi', desc: 'Leijuva katkupilvi, jonka sisällä kestävyys ja Mehevyys valuvat.' },
+    special2: { kind: 'stew', name: 'Hauduttelu', desc: 'Hetken hauduttelu palauttaa kestävyyttä. Isku keskeyttää.' },
     garnish: 'cabbage',
     unlock: 'secret',
     hint: 'Voita erä alle 10 %:n vahingoilla',
@@ -156,6 +167,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     mitt: { color: 0x8b0000, pattern: 0xffd700 },
     power: 8, speed: 7, jump: 7, juice: 7, guard: 7, hp: 128,
     special: { kind: 'raisins', name: 'Rusinasade', desc: 'Taivaalta sataa kovia, kiukkuisia rusinoita.' },
+    special2: { kind: 'jam', name: 'Puolukka-ansa', desc: 'Lattialle jätetty hillolätäkkö, joka liimaa ja satuttaa siihen astuvaa.' },
     garnish: 'raisins',
     unlock: 'boss',
     intro: ['Puolet teistä vihaavat minua. Toinen puoli pelkää.', 'Rusinat valmiina.'],
@@ -165,7 +177,7 @@ export const CHARACTERS: Record<CharId, CharDef> = {
 
 export const ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana', 'bataatti', 'makaroni', 'lihaperuna', 'kaali', 'maksa'];
 /** iskut, joiden tyrmäys lasketaan erikoisiskuksi */
-export const SPECIAL_HIT_KINDS = new Set(['shockwave', 'rush', 'carrot', 'fireball', 'tornado', 'raisin', 'mash', 'cloud']);
+export const SPECIAL_HIT_KINDS = new Set(['shockwave', 'rush', 'carrot', 'fireball', 'tornado', 'raisin', 'mash', 'cloud', 'dash', 'leap', 'slam', 'counter', 'ketchup', 'uppercut', 'jam']);
 export const BASE_ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana'];
 
 /** Pelilogiikan johdetut arvot näyttöarvoista */

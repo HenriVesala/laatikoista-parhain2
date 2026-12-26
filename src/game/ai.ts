@@ -51,6 +51,14 @@ export class AI {
     if (this.cooldown > 0) this.cooldown--;
 
     // ammukset tulossa -> hyppy tai puolustus
+    // hilloansa kävelysuunnassa -> loikka yli
+    const jam = match.projectiles.find((p) => p.kind === 'jam' && p.owner !== me.side && Math.abs(p.x - me.x) < 1.9 && Math.sign(p.x - me.x) === Math.sign(dx));
+    if (jam && me.actionable && me.grounded && Math.random() < 0.2 + c.block * 0.6) {
+      inp.jumpP = true;
+      inp.up = true;
+      inp[toward] = true;
+      return inp;
+    }
     // kaalipilvi lähellä -> perääntymään
     const cloud = match.projectiles.find((p) => p.kind === 'cloud' && p.owner !== me.side && Math.abs(me.x - p.x) < p.r + 1.2);
     if (cloud && me.actionable && Math.random() < 0.15 + c.block * 0.6) {
@@ -89,6 +97,8 @@ export class AI {
       const good =
         (kind === 'rockets' || kind === 'fireball') ? dist > 1.5 :
         kind === 'mash' ? dist > 1.2 && dist < 7.5 :
+        kind === 'dash' ? dist < 5 :
+        kind === 'leap' ? dist > 1 && dist < 8 && opp.grounded :
         kind === 'cloud' ? dist < 4 :
         kind === 'raisins' ? true :
         kind === 'quake' ? dist < 4.5 && opp.grounded :
@@ -97,6 +107,26 @@ export class AI {
       if (good) {
         inp.specialP = true;
         this.cooldown = 40;
+        return inp;
+      }
+    }
+
+    // toinen erikoisisku (↓ + erikois), maksaa puolet Mehevyydestä
+    if (me.stamina >= 72 && me.actionable && me.grounded && this.cooldown <= 0 && Math.random() < c.special * 0.04) {
+      const k2 = me.def.special2.kind;
+      const near = Math.abs(opp.x - me.x) < 2.2;
+      const good =
+        k2 === 'slam' ? dist < 1.1 && opp.grounded :
+        k2 === 'counter' ? seen.attacking && dist < 1.6 :
+        k2 === 'uppercut' ? (!opp.grounded && near) || opp.state === 'stomp' :
+        k2 === 'stew' ? dist > 3.5 && me.hp < me.maxHp * 0.9 :
+        k2 === 'jam' ? dist > 2 && dist < 5 :
+        k2 === 'ketchup' ? dist > 1.5 && opp.meter > 40 :
+        dist > 1.5;
+      if (good) {
+        inp.block = true;
+        inp.specialP = true;
+        this.cooldown = 50;
         return inp;
       }
     }

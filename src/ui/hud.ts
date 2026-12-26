@@ -29,7 +29,7 @@ export class Hud {
       return `<div class="side ${i ? 'r' : ''}">
         <div class="nameRow"><span class="chip" style="background:${hex(f.def.food.base)}"></span>${esc(f.def.name)}${f.shadow ? ' (varjo)' : ''}<small style="opacity:.7;font-size:.6em">${esc(labels[i])}</small></div>
         <div class="hp"><i class="ghost" style="width:100%"></i><i class="fill" style="width:100%"></i></div>
-        <div class="mini"><div class="b st"><i style="width:100%"></i></div>Mehevyys</div>
+        <div class="mini"><div class="b st"><i style="width:100%"></i><b class="half"></b></div>Mehevyys</div>
         <div class="mini"><div class="b jm"><i style="width:0%"></i></div><span class="jl">Joulumieli</span></div>
         <div class="pips">${Array.from({ length: WINS_NEEDED }, () => PIP_SVG).join('')}</div>
       </div>`;
@@ -73,6 +73,7 @@ export class Hud {
       s.fill.className = `fill ${hp < 25 ? 'low' : hp < 50 ? 'mid' : ''}`;
       s.st.style.width = `${(f.stamina / MAX_STAMINA) * 100}%`;
       s.st.classList.toggle('dry', f.stamina < 15);
+      s.st.classList.toggle('half', f.stamina >= 50);
       s.jm.style.width = `${(f.meter / MAX_METER) * 100}%`;
       const full = f.meter >= MAX_METER;
       s.jmBox.classList.toggle('full', full);

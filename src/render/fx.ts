@@ -139,6 +139,29 @@ export class FX {
         g.add(r);
         break;
       }
+      case 'ketchup': {
+        const blob = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), std(0xc8141e, { roughness: 0.2 }));
+        blob.scale.set(1.6, 0.8, 0.8);
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), std(0xd8202a, { roughness: 0.2 }));
+        drop.position.set(-0.35, -0.05, 0.05);
+        g.add(blob, drop);
+        break;
+      }
+      case 'jam': {
+        const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), std(0x9a0c22, { roughness: 0.12, metalness: 0.1 }));
+        puddle.rotation.x = -Math.PI / 2;
+        puddle.scale.set(1, 0.6, 1);
+        g.add(puddle);
+        const berry = std(0xc8102a, { roughness: 0.25 });
+        const bg = new THREE.SphereGeometry(0.06, 8, 6);
+        for (let i = 0; i < 10; i++) {
+          const b = new THREE.Mesh(bg, berry);
+          const a = (i / 10) * Math.PI * 2, d = 0.15 + (i % 3) * 0.17;
+          b.position.set(Math.cos(a) * d, 0.03, Math.sin(a) * d * 0.6);
+          g.add(b);
+        }
+        break;
+      }
       case 'mash': {
         const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 1), std(0xf7ecc8, { roughness: 0.8 }));
         blob.scale.set(1.2, 0.9, 1);
@@ -192,6 +215,13 @@ export class FX {
         fire = p;
         v.rotation.y = time * 6;
         if (Math.random() < 0.6) this.puff(p.x - Math.sign(p.vx) * 0.3, p.y + (Math.random() - 0.5) * 0.3, 0.1, 0xff6a10, 0.5, 0.6, 0.4, true);
+      } else if (p.kind === 'ketchup') {
+        v.rotation.z = Math.atan2(p.vy, p.vx);
+        if (Math.random() < 0.4) this.puff(p.x - Math.sign(p.vx) * 0.3, p.y, 0.1, 0xc8141e, 0.18, -0.5, 0.35);
+      } else if (p.kind === 'jam') {
+        v.position.set(p.x, 0.03, 0.3);
+        const fade = Math.min(1, (p.life - p.age) / 40);
+        v.scale.setScalar(fade * (1 + Math.sin(time * 3) * 0.03));
       } else if (p.kind === 'mash') {
         v.rotation.z += dt * 4;
         if (Math.random() < 0.3) this.puff(p.x, p.y, 0.1, 0xffffff, 0.25, 0.6, 0.5);

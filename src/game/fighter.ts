@@ -1,5 +1,5 @@
 import type { InputFrame } from '../core/input';
-import { CHARACTERS, derived, type CharDef, type CharId } from './characters';
+import { CHARACTERS, derived, type CharDef, type CharId, type SpecialKind } from './characters';
 
 export const DT = 1 / 60;
 export const GRAVITY = 34;
@@ -8,6 +8,8 @@ export const HALF_W = 0.72;
 export const BODY_H = 1.5;
 export const MAX_STAMINA = 100;
 export const MAX_METER = 100;
+/** toinen erikoisisku vie puolet Mehevyydestä */
+export const SPECIAL2_COST = 50;
 
 export type FState =
   | 'intro' | 'idle' | 'walk' | 'air' | 'block' | 'attack' | 'stomp' | 'recover'
@@ -78,6 +80,12 @@ export class Fighter {
   comboTimer = 0;
   sinceSpend = 99;
   specialHits = 0;
+  /** onko käynnissä toinen erikoisisku */
+  spec2 = false;
+  /** Imelletty kuori päällä */
+  counter = false;
+  /** pyörryksen kesto ruutuina */
+  dizzyFrames = 75;
   /** soseen liimaama: ruutuja jäljellä */
   slow = 0;
   /** viimeisin osuman laji, jolla kestävyys laski */
@@ -111,6 +119,8 @@ export class Fighter {
     this.invuln = 0;
     this.armor = false;
     this.slow = 0;
+    this.spec2 = false;
+    this.counter = false;
     this.lastHitKind = '';
     this.combo = 0;
     this.expression = 'normal';
@@ -123,7 +133,11 @@ export class Fighter {
     this.state = s;
     this.stateTime = 0;
     if (s !== 'attack') this.attack = null;
-    if (s !== 'special') this.armor = false;
+    if (s !== 'special') {
+      this.armor = false;
+      this.counter = false;
+    }
+    if (s === 'dizzy') this.dizzyFrames = 75;
   }
 
   setExpr(e: Expression, frames: number): void {
@@ -150,6 +164,11 @@ export class Fighter {
     this.meter = Math.min(MAX_METER, this.meter + v);
   }
 
+  /** käynnissä olevan erikoisiskun laji */
+  get activeSpecial(): SpecialKind {
+    return this.spec2 ? this.def.special2.kind : this.def.special.kind;
+  }
+
   /** onko vastustaja edessä (puolustus toimii vain eteenpäin) */
   faces(other: Fighter): boolean {
     return Math.sign(other.x - this.x) === this.facing || Math.abs(other.x - this.x) < 0.05;
@@ -162,7 +181,21 @@ export class Fighter {
       // käänny vastustajaa kohti
       if (this.grounded) this.facing = opp.x >= this.x ? 1 : -1;
       const dirIn = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
-      if (inp.specialP && this.meter >= MAX_METER) {
+      if (inp.specialP && inp.block && this.grounded) {
+        if (this.stamina >= SPECIAL2_COST) {
+          this.stamina -= SPECIAL2_COST;
+          this.sinceSpend = 0;
+          this.spec2 = true;
+          this.specialHits = 0;
+          this.setState('special');
+          this.setExpr('focus', 40);
+          cues.push('special2');
+          this.vx = 0;
+          return;
+        }
+        cues.push('tired');
+      } else if (inp.specialP && this.meter >= MAX_METER) {
+        this.spec2 = false;
         this.meter = 0;
         this.specialHits = 0;
         this.setState('special');
@@ -346,9 +379,9 @@ export class Fighter {
         else if (this.stateTime >= this.stunFrames && !this.grounded && this.state === 'hitstun') this.setState('air');
         break;
       case 'dizzy':
-        if (this.stateTime >= 75) {
+        if (this.stateTime >= this.dizzyFrames) {
           this.setState('idle');
-          this.stamina = 40;
+          this.stamina = Math.max(this.stamina, 40);
         }
         break;
       case 'knockdown':

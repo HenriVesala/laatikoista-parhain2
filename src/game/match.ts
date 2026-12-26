@@ -1,11 +1,11 @@
 import { emptyInput, type InputFrame } from '../core/input';
 import { SPECIAL_HIT_KINDS, type CharId } from './characters';
-import { ATTACKS, BODY_H, DT, Fighter, HALF_W, MAX_METER } from './fighter';
+import { ARENA_HALF, ATTACKS, BODY_H, DT, Fighter, GRAVITY, HALF_W, MAX_METER } from './fighter';
 
 export const ROUND_TIME = 60;
 export const WINS_NEEDED = 2;
 
-export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave' | 'mash' | 'cloud';
+export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave' | 'mash' | 'cloud' | 'ketchup' | 'jam';
 
 export interface Projectile {
   id: number;
@@ -25,6 +25,8 @@ export interface Projectile {
   dead: boolean;
   /** osuman jälkeinen hidastus (ruutua) */
   slow?: number;
+  /** osuma vie Joulumieltä */
+  drain?: number;
 }
 
 export type GameEvent =
@@ -36,6 +38,9 @@ export type GameEvent =
   | { t: 'ko'; loser: 0 | 1; special: boolean }
   | { t: 'poison'; victim: 0 | 1; x: number; y: number }
   | { t: 'slowed'; victim: 0 | 1; x: number; y: number }
+  | { t: 'counter'; who: 0 | 1; x: number; y: number }
+  | { t: 'stunned'; who: 0 | 1; x: number; y: number }
+  | { t: 'heal'; who: 0 | 1; x: number; y: number }
   | { t: 'roundStart'; round: number }
   | { t: 'fight' }
   | { t: 'roundOver'; winner: 0 | 1 | -1 }
@@ -58,6 +63,12 @@ export interface HitSpec {
   unblockable?: boolean;
   knockdown?: boolean;
   slow?: number;
+  /** tainnutus (ruutua) maassa olevalle */
+  stun?: number;
+  /** torjujan Mehevyyden menetyksen lisäkerroin */
+  guardMul?: number;
+  /** vie Joulumieltä */
+  drain?: number;
   kind: string;
   heavy: boolean;
   x: number;
@@ -163,7 +174,7 @@ export class Match {
       const f = this.f[i];
       for (const c of cues[i]) {
         if (c === 'tired') this.emit({ t: 'tired', who: i });
-        if (c === 'special') this.emit({ t: 'special', who: i });
+        if (c === 'special' || c === 'special2') this.emit({ t: 'special', who: i });
         this.emit({ t: 'cue', who: i, cue: c, x: f.x, y: f.y });
       }
     }
@@ -210,6 +221,9 @@ export class Match {
 
   private pushApart(): void {
     const [a, b] = this.f;
+    // Salamaryntäys sujahtaa läpi
+    const ghost = (f: Fighter) => f.state === 'special' && f.activeSpecial === 'dash' && f.stateTime >= 8;
+    if (ghost(a) || ghost(b)) return;
     const dx = b.x - a.x;
     const overlapX = HALF_W * 2 - Math.abs(dx);
     if (overlapX <= 0) return;
@@ -286,6 +300,8 @@ export class Match {
       dmg, kb: 2, launch: 0, hitstun: 24, blockstun: 0, hitstop: 7, unblockable: true,
       knockdown: fall > 2.6, kind: 'stomp', heavy: true, x: def.x, y: top,
     });
+    const st = att.state as string;
+    if (st === 'knockdown' || st === 'ko') return; // vastaisku ehti väliin
     att.setState('air');
     att.vy = 8;
     att.vx = (att.x >= def.x ? 1 : -1) * 3;
@@ -297,9 +313,25 @@ export class Match {
     const blockable = !h.unblockable;
     const blocking = blockable && (def.state === 'block' || def.state === 'blockstun') && def.faces(att);
     const ai = att.side, vi = def.side;
+    // Imelletty kuori: osuma kimpoaa, lähellä oleva hyökkääjä saa vastaiskun
+    if (def.counter && def.state === 'special') {
+      def.counter = false;
+      this.emit({ t: 'counter', who: vi, x: def.x, y: def.y + 1.2 });
+      this.hitstop = Math.max(this.hitstop, 10);
+      def.setState('recover');
+      def.stunFrames = 12;
+      if (Math.abs(att.x - def.x) < 2.4 && att.state !== 'ko') {
+        def.facing = att.x >= def.x ? 1 : -1;
+        this.applyHit(def, att, {
+          dmg: 15, kb: 8, launch: 6, hitstun: 30, blockstun: 16, hitstop: 12, knockdown: true, unblockable: true,
+          kind: 'counter', heavy: true, x: (att.x + def.x) / 2, y: def.y + 0.9,
+        });
+      }
+      return;
+    }
     if (blocking) {
       def.hp = Math.max(1, def.hp - h.dmg * 0.12 * att.dmgScale);
-      def.stamina -= h.dmg * 2.1 * def.stats.guardCost;
+      def.stamina -= h.dmg * 2.1 * def.stats.guardCost * (h.guardMul ?? 1);
       if (h.kind === 'light' || h.kind === 'heavy') att.stamina = Math.max(0, att.stamina - h.dmg * def.stats.guardDrain);
       def.vx = dir * h.kb * 0.6;
       def.gainMeter(h.dmg * 0.4);
@@ -327,6 +359,7 @@ export class Match {
     def.bruise = Math.min(1, def.bruise + dmg / def.maxHp);
     def.lastHitFrame = this.frame;
     def.lastHitKind = h.kind;
+    if (h.drain) def.meter = Math.max(0, def.meter - h.drain);
     if (h.slow && def.hp > 0) {
       def.slow = Math.max(def.slow, h.slow);
       this.emit({ t: 'slowed', victim: vi, x: def.x, y: 1.6 });
@@ -347,6 +380,14 @@ export class Match {
       def.vx = dir * 7;
       def.vy = 8;
       def.grounded = false;
+      return;
+    }
+    if (h.stun && def.grounded) {
+      def.setState('dizzy');
+      def.dizzyFrames = h.stun;
+      def.vx = 0;
+      def.setExpr('hurt', h.stun);
+      this.emit({ t: 'stunned', who: vi, x: def.x, y: def.y + 1.9 });
       return;
     }
     if (h.knockdown) {
@@ -374,7 +415,7 @@ export class Match {
   private updateSpecial(f: Fighter, opp: Fighter): void {
     const t = f.stateTime;
     const side = f.side;
-    switch (f.def.special.kind) {
+    switch (f.activeSpecial) {
       case 'quake': {
         if (t === 6) {
           f.vy = 12.5;
@@ -382,8 +423,12 @@ export class Match {
           f.grounded = false;
         }
         if (t > 10 && f.grounded) {
+          // jysähdys osuu vieressä seisovaan, aallot kauempana oleviin
+          if (Math.abs(opp.x - f.x) < 1.8 && opp.grounded && opp.invuln <= 0 && opp.state !== 'ko') {
+            this.applyHit(f, opp, { dmg: 14, kb: 5, launch: 6, hitstun: 26, blockstun: 16, hitstop: 10, knockdown: true, unblockable: true, kind: 'shockwave', heavy: true, x: opp.x, y: 0.5 });
+          }
           for (const d of [-1, 1]) {
-            this.spawn({ owner: side, kind: 'shockwave', x: f.x + d * 0.8, y: 0.15, vx: d * 9.5, vy: 0, gravity: 0, r: 0.45, dmg: 17, kb: 4, knockdown: true, life: 90 });
+            this.spawn({ owner: side, kind: 'shockwave', x: f.x + d * 0.8, y: 0.15, vx: d * 12, vy: 0, gravity: 0, r: 0.45, dmg: 20, kb: 4, knockdown: true, life: 90 });
           }
           this.emit({ t: 'shake', amount: 0.45 });
           f.setState('recover');
@@ -413,14 +458,14 @@ export class Match {
       }
       case 'rockets': {
         if (t === 8 || t === 18 || t === 28) {
-          this.spawn({ owner: side, kind: 'carrot', x: f.x + f.facing * 0.8, y: 0.95, vx: f.facing * 13, vy: 1.2, gravity: 3, r: 0.25, dmg: 8, kb: 3, knockdown: t === 28, life: 80 });
+          this.spawn({ owner: side, kind: 'carrot', x: f.x + f.facing * 0.8, y: 0.95, vx: f.facing * 13, vy: 1.2, gravity: 3, r: 0.25, dmg: 5.5, kb: 3, knockdown: t === 28, life: 80 });
         }
         if (t >= 40) f.setState('idle');
         break;
       }
       case 'fireball': {
         if (t === 16) {
-          this.spawn({ owner: side, kind: 'fireball', x: f.x + f.facing * 0.9, y: 0.85, vx: f.facing * 7.5, vy: 0, gravity: 0, r: 0.5, dmg: 25, kb: 7, knockdown: true, life: 140 });
+          this.spawn({ owner: side, kind: 'fireball', x: f.x + f.facing * 0.9, y: 0.85, vx: f.facing * 7.5, vy: 0, gravity: 0, r: 0.5, dmg: 19, kb: 7, knockdown: true, life: 140 });
         }
         if (t >= 38) f.setState('idle');
         break;
@@ -443,6 +488,127 @@ export class Match {
         }
         break;
       }
+      case 'dash': {
+        // neljä ohitusta vastustajan läpi, jokainen kerran osuva
+        if (t < 8) {
+          f.vx = 0;
+          break;
+        }
+        const k = t - 8, pass = Math.floor(k / 11);
+        if (pass >= 4) {
+          f.vx = 0;
+          f.setState('recover');
+          f.stunFrames = 14;
+          break;
+        }
+        if (k % 11 === 0) f.facing = opp.x >= f.x ? 1 : -1;
+        f.vx = f.facing * 21;
+        const bit = 1 << pass;
+        if (!(f.specialHits & bit) && Math.abs(opp.x - f.x) < HALF_W * 1.6 && Math.abs(opp.y - f.y) < 1.3 && opp.invuln <= 0 && opp.state !== 'ko') {
+          f.specialHits |= bit;
+          const last = pass === 3;
+          this.applyHit(f, opp, {
+            dmg: last ? 8 : 4.5, kb: last ? 7 : 1.5, launch: last ? 6 : 0, hitstun: 22, blockstun: 10, hitstop: last ? 9 : 3,
+            knockdown: last, kind: 'dash', heavy: last, x: opp.x, y: opp.y + 0.8,
+          });
+        }
+        break;
+      }
+      case 'leap': {
+        if (t < 8) {
+          f.vx = 0;
+          break;
+        }
+        if (t === 8) {
+          const vy = 15, T = (2 * vy) / GRAVITY;
+          const tx = Math.max(-ARENA_HALF + 1, Math.min(ARENA_HALF - 1, opp.x + opp.vx * T * 0.4));
+          f.vy = vy;
+          f.vx = Math.max(-11, Math.min(11, (tx - f.x) / T));
+          f.grounded = false;
+        }
+        if (t > 10 && f.grounded) {
+          this.emit({ t: 'shake', amount: 0.4 });
+          this.emit({ t: 'cue', who: side, cue: 'bigland', x: f.x, y: 0 });
+          if (Math.abs(opp.x - f.x) < 2.3 && opp.grounded && opp.invuln <= 0 && opp.state !== 'ko') {
+            this.applyHit(f, opp, { dmg: 17, kb: 2, launch: 0, hitstun: 20, blockstun: 0, hitstop: 8, unblockable: true, stun: 75, kind: 'leap', heavy: true, x: opp.x, y: 1.0 });
+          }
+          f.vx = 0;
+          f.setState('recover');
+          f.stunFrames = 16;
+        } else if (t > 120) f.setState('idle');
+        break;
+      }
+      case 'slam': {
+        if (t < 12 || t > 20) f.vx = 0;
+        else f.vx = f.facing * 2.5;
+        if (t === 16) {
+          this.emit({ t: 'shake', amount: 0.35 });
+          this.emit({ t: 'cue', who: side, cue: 'bigland', x: f.x + f.facing * 1.2, y: 0 });
+          const front = f.x + f.facing * HALF_W;
+          const dx = (opp.x - front) * f.facing;
+          if (dx > -0.9 && dx < 1.6 + HALF_W && Math.abs(opp.y - f.y) < 1.4 && opp.invuln <= 0 && opp.state !== 'ko') {
+            this.applyHit(f, opp, { dmg: 16, kb: 6, launch: 4, hitstun: 30, blockstun: 20, hitstop: 12, knockdown: true, guardMul: 3, kind: 'slam', heavy: true, x: front + f.facing * 0.6, y: f.y + 1.1 });
+          }
+        }
+        if (t >= 38) f.setState('idle');
+        break;
+      }
+      case 'counter': {
+        f.vx = 0;
+        f.counter = t >= 3 && t < 48;
+        if (t >= 48) {
+          f.setState('recover');
+          f.stunFrames = 18;
+        }
+        break;
+      }
+      case 'ketchup': {
+        if (t === 10) {
+          this.spawn({ owner: side, kind: 'ketchup', x: f.x + f.facing * 0.9, y: 1.0, vx: f.facing * 12, vy: 0.5, gravity: 2, r: 0.3, dmg: 9, kb: 3, knockdown: false, life: 90, drain: 35 });
+        }
+        if (t >= 26) f.setState('idle');
+        break;
+      }
+      case 'uppercut': {
+        f.vx = 0;
+        f.armor = t >= 4 && t < 18;
+        if (t >= 6 && t <= 16 && f.specialHits === 0 && opp.invuln <= 0 && opp.state !== 'ko') {
+          const front = f.x + f.facing * HALF_W;
+          const dx = (opp.x - front) * f.facing;
+          if (dx > -1.0 && dx < 1.3 && opp.y < f.y + 3.4 && opp.y + BODY_H > f.y + 0.6) {
+            f.specialHits = 1;
+            this.applyHit(f, opp, {
+              dmg: opp.grounded ? 11 : 15, kb: 4, launch: 10, hitstun: 30, blockstun: 14, hitstop: 10, knockdown: true,
+              kind: 'uppercut', heavy: true, x: front + f.facing * 0.4, y: Math.max(f.y + 1.2, opp.y + 0.6),
+            });
+          }
+        }
+        if (t >= 34) {
+          f.setState('recover');
+          f.stunFrames = 8;
+        }
+        break;
+      }
+      case 'stew': {
+        f.vx = 0;
+        if (t >= 6 && t < 76) {
+          f.hp = Math.min(f.maxHp, f.hp + 0.28);
+          f.bruise = Math.max(0, f.bruise - 0.002);
+          if (t % 15 === 0) this.emit({ t: 'heal', who: side, x: f.x, y: f.y + 1.7 });
+        }
+        if (t >= 80) f.setState('idle');
+        break;
+      }
+      case 'jam': {
+        f.vx = 0;
+        if (t === 12) {
+          for (const p of this.projectiles) if (p.kind === 'jam' && p.owner === side) p.dead = true;
+          const x = Math.max(-ARENA_HALF + 0.8, Math.min(ARENA_HALF - 0.8, f.x + f.facing * 2.4));
+          this.spawn({ owner: side, kind: 'jam', x, y: 0.02, vx: 0, vy: 0, gravity: 0, r: 0.75, dmg: 5, kb: 1, knockdown: false, life: 360, slow: 100 });
+        }
+        if (t >= 26) f.setState('idle');
+        break;
+      }
       case 'mash': {
         if (t === 18) {
           // kaari, joka laskeutuu vastustajan kohdalle (lentoaika ~1,1 s)
@@ -457,7 +623,7 @@ export class Match {
       }
       case 'cloud': {
         if (t === 16) {
-          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 1.8, kb: 0, knockdown: false, life: 300 });
+          this.spawn({ owner: side, kind: 'cloud', x: f.x + f.facing * 1.4, y: 0.85, vx: f.facing * 2.2, vy: 0, gravity: 0, r: 1.05, dmg: 2.15, kb: 0, knockdown: false, life: 300 });
         }
         if (t >= 34) f.setState('idle');
         break;
@@ -502,6 +668,21 @@ export class Match {
     for (const p of this.projectiles) {
       if (p.dead) continue;
       p.age++;
+      if (p.kind === 'jam') {
+        // hilloansa odottaa lattialla
+        if (p.age > p.life) {
+          p.dead = true;
+          continue;
+        }
+        const tgt = this.f[p.owner === 0 ? 1 : 0];
+        if (tgt.invuln > 0 || tgt.state === 'ko' || !tgt.grounded || this.phase !== 'fight') continue;
+        if (Math.abs(tgt.x - p.x) < p.r + HALF_W * 0.6) {
+          p.dead = true;
+          this.applyHit(this.f[p.owner], tgt, { dmg: p.dmg, kb: 1, launch: 0, hitstun: 18, blockstun: 0, hitstop: 5, unblockable: true, kind: 'jam', heavy: false, x: tgt.x, y: 0.4, slow: p.slow });
+          this.emit({ t: 'projDie', kind: p.kind, x: p.x, y: 0.1 });
+        }
+        continue;
+      }
       if (p.kind === 'cloud') {
         const tgt = this.f[p.owner === 0 ? 1 : 0];
         // pilvi hiipii hitaasti kohti vastustajaa, mutta karkuun pääsee kävelemällä
@@ -535,12 +716,12 @@ export class Match {
       p.dead = true;
       this.applyHit(att, tgt, {
         dmg: p.dmg, kb: p.kb, launch: p.knockdown ? 5 : 0, hitstun: 20, blockstun: 12, hitstop: p.knockdown ? 9 : 4,
-        knockdown: p.knockdown, kind: p.kind, heavy: p.knockdown || p.kind === 'mash', x: p.x, y: p.y, slow: p.slow,
+        knockdown: p.knockdown, kind: p.kind, heavy: p.knockdown || p.kind === 'mash', x: p.x, y: p.y, slow: p.slow, drain: p.drain,
       });
       this.emit({ t: 'projDie', kind: p.kind, x: p.x, y: p.y });
     }
     // vastakkaiset ammukset kumoavat toisensa
-    const live = this.projectiles.filter((p) => !p.dead && p.kind !== 'raisin' && p.kind !== 'shockwave' && p.kind !== 'cloud');
+    const live = this.projectiles.filter((p) => !p.dead && p.kind !== 'raisin' && p.kind !== 'shockwave' && p.kind !== 'cloud' && p.kind !== 'jam');
     for (let i = 0; i < live.length; i++) {
       for (let j = i + 1; j < live.length; j++) {
         const p = live[i], q = live[j];
