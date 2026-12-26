@@ -113,6 +113,7 @@ export class AI {
         kind === 'mash' ? dist > 1.2 && dist < 7.5 :
         kind === 'dash' ? dist < 5 :
         kind === 'stain' ? dist < 6.5 && opp.grounded :
+        kind === 'shakedown' ? dist < 0.9 && opp.grounded :
         kind === 'school' ? dist > 1.2 :
         kind === 'leap' ? false :
         kind === 'cloud' ? dist < 4 :
@@ -147,6 +148,7 @@ export class AI {
         k2 === 'slam' ? dist < 1.1 && opp.grounded :
         k2 === 'swap' ? dist < 0.9 :
         k2 === 'hook' ? dist > 2 && dist < 5.5 :
+        k2 === 'taunt' ? dist > 1.8 && opp.teased <= 0 :
         k2 === 'salt' ? dist < 1.5 && opp.stamina > 40 :
         k2 === 'counter' ? seen.attacking && dist < 1.6 :
         k2 === 'uppercut' ? (!opp.grounded && near) || opp.state === 'stomp' :

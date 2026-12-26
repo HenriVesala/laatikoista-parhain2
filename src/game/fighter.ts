@@ -88,6 +88,8 @@ export class Fighter {
   dizzyFrames = 75;
   /** punajuuren värjäämä: ruutuja jäljellä, ottaa enemmän vahinkoa */
   stained = 0;
+  /** kiusattu: ei Mehevyyden palautumista, torjunta kalliimpaa (ruutua) */
+  teased = 0;
   /** soseen liimaama: ruutuja jäljellä */
   slow = 0;
   /** viimeisin osuman laji, jolla kestävyys laski */
@@ -122,6 +124,7 @@ export class Fighter {
     this.armor = false;
     this.slow = 0;
     this.stained = 0;
+    this.teased = 0;
     this.spec2 = false;
     this.counter = false;
     this.lastHitKind = '';
@@ -374,6 +377,7 @@ export class Fighter {
     if (this.invuln > 0) this.invuln--;
     if (this.slow > 0) this.slow--;
     if (this.stained > 0) this.stained--;
+    if (this.teased > 0) this.teased--;
     if (this.exprTimer > 0 && --this.exprTimer === 0) this.expression = this.hp < this.maxHp * 0.25 ? 'tired' : 'normal';
     if (this.comboTimer > 0 && --this.comboTimer === 0) this.combo = 0;
     this.sinceSpend++;
@@ -381,7 +385,7 @@ export class Fighter {
     if (this.state === 'block') {
       this.stamina = Math.max(0, this.stamina - 5 * DT);
       if (this.stamina <= 0) this.setState('idle');
-    } else if (this.sinceSpend > this.stats.juiceDelay && this.state !== 'dizzy') {
+    } else if (this.sinceSpend > this.stats.juiceDelay && this.state !== 'dizzy' && this.teased <= 0) {
       this.stamina = Math.min(MAX_STAMINA, this.stamina + this.stats.juiceRegen * DT);
     }
 

@@ -1,11 +1,11 @@
 import { emptyInput, type InputFrame } from '../core/input';
 import { SPECIAL_HIT_KINDS, type CharId } from './characters';
-import { ARENA_HALF, ATTACKS, BODY_H, DT, Fighter, HALF_W, MAX_METER } from './fighter';
+import { ARENA_HALF, ATTACKS, BODY_H, DT, Fighter, HALF_W, MAX_METER, MAX_STAMINA } from './fighter';
 
 export const ROUND_TIME = 60;
 export const WINS_NEEDED = 2;
 
-export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave' | 'mash' | 'cloud' | 'ketchup' | 'jam' | 'beet' | 'root' | 'fish';
+export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave' | 'mash' | 'cloud' | 'ketchup' | 'jam' | 'beet' | 'root' | 'fish' | 'taunt';
 
 export interface Projectile {
   id: number;
@@ -31,6 +31,8 @@ export interface Projectile {
   stain?: number;
   /** nykäisee kohteen ampujan eteen */
   pull?: boolean;
+  /** kiusaa kohdetta (ruutua), myös torjuttuna */
+  tease?: number;
 }
 
 export type GameEvent =
@@ -341,7 +343,7 @@ export class Match {
     }
     if (blocking) {
       def.hp = Math.max(1, def.hp - h.dmg * 0.12 * att.dmgScale);
-      def.stamina -= h.dmg * 2.1 * def.stats.guardCost * (h.guardMul ?? 1) + (h.staminaDrain ?? 0) * 0.5;
+      def.stamina -= (h.dmg * 2.1 * def.stats.guardCost * (h.guardMul ?? 1) + (h.staminaDrain ?? 0) * 0.5) * (def.teased > 0 ? 1.6 : 1);
       if (h.kind === 'light' || h.kind === 'heavy') att.stamina = Math.max(0, att.stamina - h.dmg * def.stats.guardDrain);
       def.vx = dir * h.kb * 0.6;
       def.gainMeter(h.dmg * 0.4);
@@ -585,6 +587,37 @@ export class Match {
         if (t >= 38) f.setState('idle');
         break;
       }
+      case 'shakedown': {
+        // kauluksesta kiinni ja ravistelu: heittoliike, jota ei voi torjua
+        f.vx = 0;
+        if (t === 8 && opp.invuln <= 0 && opp.hp > 0) {
+          const front = f.x + f.facing * HALF_W;
+          const dx = (opp.x - front) * f.facing;
+          if (dx > -HALF_W && dx < 0.9 + HALF_W && Math.abs(opp.y - f.y) < 1.0) {
+            const meter = opp.meter, stam = opp.stamina * 0.5;
+            const countered = opp.counter && opp.state === 'special';
+            this.applyHit(f, opp, { dmg: 16, kb: 6, launch: 5, hitstun: 30, blockstun: 0, hitstop: 14, knockdown: true, unblockable: true, kind: 'shakedown', heavy: true, x: front + f.facing * 0.4, y: f.y + 1.1 });
+            if (!countered) {
+              opp.meter = 0;
+              f.meter = Math.min(MAX_METER, f.meter + meter * 0.6);
+              opp.stamina = Math.max(0, opp.stamina - stam);
+              f.stamina = Math.min(MAX_STAMINA, f.stamina + stam);
+              this.emit({ t: 'fxText', x: opp.x, y: opp.y + 2.2, text: 'RAHAT TÄNNE!', color: '#fecb00' });
+            }
+          }
+        }
+        // ohi mennyt nappaus jättää kiusaajan hölmistyneenä paikalleen
+        if (t >= 44) f.setState('idle');
+        break;
+      }
+      case 'taunt': {
+        f.vx = 0;
+        if (t === 14) {
+          this.spawn({ owner: side, kind: 'taunt', x: f.x + f.facing * 0.9, y: 1.15, vx: f.facing * 7.5, vy: 0, gravity: 0, r: 0.42, dmg: 3, kb: 0.5, knockdown: false, life: 120, tease: 240 });
+        }
+        if (t >= 30) f.setState('idle');
+        break;
+      }
       case 'stain': {
         // punajuuriliemi vyöryy lattiaa pitkin eteenpäin
         f.vx = 0;
@@ -815,6 +848,11 @@ export class Match {
         dmg: p.dmg, kb: p.kb, launch: p.knockdown ? 5 : 0, hitstun: 20, blockstun: 12, hitstop: p.knockdown ? 9 : 4,
         knockdown: p.knockdown, kind: p.kind, heavy: p.knockdown || p.kind === 'mash', x: p.x, y: p.y, slow: p.slow, drain: p.drain, stain: p.stain,
       });
+      // härnäys: sanat sattuvat torjuttunakin
+      if (p.tease && tgt.hp > 0) {
+        tgt.teased = Math.max(tgt.teased, p.tease);
+        this.emit({ t: 'fxText', x: tgt.x, y: tgt.y + 2.1, text: 'KIUSATTU!', color: '#5aa0ff' });
+      }
       // juurikoukku nykäisee kohteen eteen (ei torjuttuna)
       if (p.pull && tgt.hp > 0 && tgt.state !== 'blockstun' && tgt.state !== 'dizzy') {
         const nx = att.x + att.facing * (HALF_W * 2 + 0.15);

@@ -23,10 +23,10 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   Kaalilaatikko, kun voitat erän alle 10 %:n vahingoilla, Liha-perunasoselaatikko, kun tyrmäät
   vastustajan erikoisiskulla, Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää,
   Punajuurilaatikko, kun teet 6 osuman sarjan, ja Silakkalaatikko, kun torjut 10 iskua yhdessä ottelussa.
-- **Laatikoista parhain -cup** avautuu päävalikkoon, kun kaikki laatikot on avattu: kaikki muut yhdeksän laatikkoa
+- **Laatikoista parhain -cup** avautuu päävalikkoon, kun kaikki laatikot on avattu: kaikki muut kymmenen laatikkoa
   peräkkäin, lopussa Maksa ja Bataatti. Voittaja saa pysyvän kruunun (kruunu korvaa tonttulakin).
 - **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
-- **Kymmenen laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja kaksi erikoisiskua. Pääisku vaatii täyden
+- **Yksitoista laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja kaksi erikoisiskua. Pääisku vaatii täyden
   Joulumielen ja tehdään puolustus + erikois (↓ + C), erikoislyönti (pelkkä erikois) vie kolmanneksen Joulumielestä:
 
   | Laatikko | Erikoisisku (täysi Joulumieli) | Erikoislyönti (⅓ Joulumieltä) |
@@ -40,6 +40,7 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   | Kaali | Kaalipilvi – katku kalvaa | Hauduttelu – palauttaa kestävyyttä |
   | Punajuuri | Punaliemi – värjää: +30 % vahinkoa 5 s | Juurikoukku – nykäisee vastustajan eteen |
   | Silakka | Silakkaparvi – kaloja eri korkeuksilla | Suolasuihku – kuivattaa Mehevyyden |
+  | Jansson | Ruokarahat tänne! – nappaus, vie Joulumielen ja Mehevyyttä | Härnäys – kiusattu ei palaudu eikä torju kunnolla |
   | Maksa | Rusinasade | Puolukka-ansa – hillolätäkkö lattialle |
 
 - **Kolme areenaa:** Joulupöytä (himmeli, kynttilät, kinkku, piparkakkutalo, lumisade ikkunan takana),

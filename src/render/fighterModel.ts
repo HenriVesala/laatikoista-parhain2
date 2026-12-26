@@ -304,6 +304,41 @@ export class FighterView {
         g.add(cream);
         break;
       }
+      case 'jansson': {
+        // ristiin meneviä perunatikkuja, kilohailifileitä ja pieni Ruotsin lippu hammastikussa
+        const potato = std(0xf4dc9a, { roughness: 0.55 });
+        const stick = new THREE.BoxGeometry(0.42, 0.045, 0.045);
+        scatter(26, () => {
+          const m = new THREE.Mesh(stick, potato);
+          m.position.y = top + 0.03;
+          m.rotation.x = (r() - 0.5) * 0.3;
+          return m;
+        });
+        const sprat = std(0x8a6a58, { metalness: 0.3, roughness: 0.4 });
+        const fil = new THREE.BoxGeometry(0.3, 0.03, 0.07);
+        scatter(6, () => {
+          const m = new THREE.Mesh(fil, sprat);
+          m.position.y = top + 0.06;
+          return m;
+        });
+        const flag = new THREE.Group();
+        const pick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 6), std(0xe8d2a0));
+        pick.position.y = 0.25;
+        const tex = canvasTex(60, 38, (c, w, h) => {
+          c.fillStyle = '#005293';
+          c.fillRect(0, 0, w, h);
+          c.fillStyle = '#fecb00';
+          c.fillRect(16, 0, 9, h);
+          c.fillRect(0, 14, w, 10);
+        });
+        const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.165), new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 }));
+        cloth.position.set(0.13, 0.42, 0);
+        flag.add(pick, cloth);
+        flag.position.set(-0.45, top, 0.1);
+        flag.rotation.z = 0.12;
+        g.add(flag);
+        break;
+      }
       case 'fish': {
         // kuoresta sojottavia hopeisia silakanpyrstöjä
         const silver = std(0xb8c4cc, { metalness: 0.6, roughness: 0.3 });
@@ -722,6 +757,19 @@ export class FighterView {
             rotZ = 0.2;
           }
           rH.set(-0.6, 1.0, 0.3);
+        } else if (kind === 'shakedown') {
+          // kurkottaa, nappaa kauluksesta ja ravistelee
+          const k = Math.min(1, t / 8);
+          const shake = t > 8 && t < 34 ? Math.sin(t * 1.6) * 0.25 : 0;
+          fH.set(0.8 + k * 0.8, 1.3 + shake, 0.3);
+          rH.set(0.7 + k * 0.7, 1.2 - shake, 0.6);
+          rotZ = -0.15 * k + shake * 0.3;
+        } else if (kind === 'taunt') {
+          // kintaat lanteilla, nojaa taakse ja huutaa
+          fH.set(0.55, 0.7, 0.7);
+          rH.set(-0.55, 0.7, 0.7);
+          rotZ = t < 14 ? 0.18 : -0.12;
+          bob = Math.sin(t * 0.9) * 0.03;
         } else if (kind === 'stew') {
           bob = Math.sin(t * 0.25) * 0.04;
           fH.set(0.45, 1.0, 0.7);
@@ -814,6 +862,16 @@ export class FighterView {
     this.brows[0].position.y = this.brows[1].position.y = 1.34 + browLift;
     const mouth = ko ? 'wavy' : e === 'happy' ? 'big' : e === 'hurt' ? 'open' : e === 'angry' || e === 'focus' ? 'grit' : e === 'tired' ? 'frown' : f.hp < f.maxHp * 0.3 ? 'frown' : 'smile';
     for (const [k, m] of Object.entries(this.mouths)) m.visible = k === mouth;
+    // kiusaajan ilme: puoliksi luomien alta tuijotus, toinen kulma koholla ja vino virne
+    if (this.def.id === 'jansson' && !ko && e !== 'hurt' && e !== 'tired') {
+      for (let i = 0; i < 2; i++) if (this.blink <= 0) this.eyes[i].scale.y = Math.min(this.eyes[i].scale.y, 0.68);
+      this.brows[0].rotation.z = -0.45;
+      this.brows[1].rotation.z = -0.12;
+      this.brows[0].position.y = 1.3;
+      this.brows[1].position.y = 1.4;
+      this.mouths.smile.rotation.z = Math.PI + 0.3;
+      this.mouths.smile.position.x = 0.07;
+    }
 
     // mustelmat
     this.bruises[0].visible = f.bruise > 0.28;

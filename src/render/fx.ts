@@ -139,6 +139,18 @@ export class FX {
         g.add(r);
         break;
       }
+      case 'taunt': {
+        const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10), std(0xffffff, { roughness: 0.7 }));
+        bubble.scale.set(1.35, 0.85, 0.35);
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 4), std(0xffffff, { roughness: 0.7 }));
+        tail.position.set(-0.4, -0.28, 0);
+        tail.rotation.z = -2.3;
+        const word = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex('HÖH!', '#005293', '#fecb00'), transparent: true, depthWrite: false }));
+        word.scale.set(0.95, 0.475, 1);
+        word.position.z = 0.2;
+        g.add(bubble, tail, word);
+        break;
+      }
       case 'beet': {
         const m = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0x9e1a4a, { roughness: 0.15 }));
         m.scale.set(1.5, 0.6, 1);
@@ -243,6 +255,11 @@ export class FX {
         fire = p;
         v.rotation.y = time * 6;
         if (Math.random() < 0.6) this.puff(p.x - Math.sign(p.vx) * 0.3, p.y + (Math.random() - 0.5) * 0.3, 0.1, 0xff6a10, 0.5, 0.6, 0.4, true);
+      } else if (p.kind === 'taunt') {
+        v.scale.x = Math.sign(p.vx) || 1;
+        v.children[2].scale.x = 0.95 * (Math.sign(p.vx) || 1);
+        v.position.y = p.y + Math.sin(time * 9 + p.id) * 0.06;
+        v.rotation.z = Math.sin(time * 7) * 0.08;
       } else if (p.kind === 'beet') {
         v.scale.set(1 + Math.sin(time * 25) * 0.1, 1 + Math.random() * 0.25, 1);
         if (Math.random() < 0.5) this.puff(p.x, 0.25, 0.1, 0x9e1a4a, 0.35, 0.8, 0.4);

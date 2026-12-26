@@ -250,6 +250,8 @@ export class Game {
       }
       // punajuuren värjäämä hehkuu purppuraa
       for (let i = 0; i < 2; i++) if (m.f[i].stained > 0 && Math.random() < dt * 20) this.views[i]?.setFlash(0xb0205a, 0.3);
+      // kiusattu nuokkuu sinisenä
+      for (let i = 0; i < 2; i++) if (m.f[i].teased > 0 && Math.random() < dt * 14) this.views[i]?.setFlash(0x3a6ad0, 0.25);
       // soseen liimaama: valuvaa sosetta jaloissa
       for (const f of m.f) if (f.slow > 0 && Math.random() < dt * 14) this.fx.puff(f.x + (Math.random() - 0.5) * 1.2, f.y + 0.25 + Math.random() * 0.5, 0.5, 0xf7ecc8, 0.3, -0.4, 0.6);
       if (this.mode !== 'demo' && this.screen === 'fight') {

@@ -130,6 +130,15 @@ export const sfx = {
       case 'salt':
         noise(0.35, 0.35, 'highpass', 3000, 6000, 1, t + 0.12);
         break;
+      case 'shakedown':
+        noise(0.12, 0.4, 'bandpass', 900, 300, 2, t + 0.12);
+        for (let i = 0; i < 5; i++) tone('square', 320 + (i % 2) * 90, 260, 0.06, 0.05, t + 0.16 + i * 0.08);
+        for (let i = 0; i < 4; i++) tone('triangle', 2400 + i * 300, 2600, 0.12, 0.05, t + 0.5 + i * 0.06);
+        break;
+      case 'taunt':
+        tone('sawtooth', 260, 180, 0.18, 0.12, t + 0.2);
+        tone('sawtooth', 200, 120, 0.22, 0.12, t + 0.38);
+        break;
       case 'swap':
         noise(0.18, 0.4, 'bandpass', 2500, 600, 2, t + 0.08);
         tone('square', 900, 1800, 0.08, 0.08, t + 0.08);
