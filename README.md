@@ -41,7 +41,7 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   | Kaali | Kaalipilvi – katku kalvaa | Hauduttelu – palauttaa kestävyyttä |
   | Punajuuri | Punaliemi – värjää: +30 % vahinkoa 5 s | Juurikoukku – nykäisee vastustajan eteen |
   | Silakka | Silakkaparvi – kaloja eri korkeuksilla | Suolasuihku – kuivattaa Mehevyyden |
-  | Jansson | Ruokarahat tänne! – nappaus, vie Joulumielen ja Mehevyyttä | Härnäys – kiusattu ei palaudu eikä torju kunnolla |
+  | Jansson | Kovistelu – nappaus, vie Joulumielen ja Mehevyyttä | Härnäys – kiusattu ei palaudu eikä torju kunnolla |
   | Maksa | Rusinasade | Puolukka-ansa – hillolätäkkö lattialle |
 
 - **Kolme areenaa:** Joulupöytä (himmeli, kynttilät, kinkku, piparkakkutalo, lumisade ikkunan takana),
