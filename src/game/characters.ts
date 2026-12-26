@@ -89,8 +89,9 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     power: 6, speed: 6, jump: 9, juice: 6, guard: 5, hp: 106,
     special: { kind: 'fireball', name: 'Tulinen bataatti', desc: 'Hehkuva bataattipallo, joka kaataa kenet tahansa.' },
     garnish: 'pecan',
-    unlock: 'challenger',
-    intro: ['Tulin tänne asti vain tätä varten.', 'Uusi maku, uusi kunkku.'],
+    unlock: 'secret',
+    hint: 'Voita erä alle 18 sekunnissa',
+    intro: ['Tuo oli tulinen erä. Katsotaan, kestätkö kuumempaa.', 'Tulin tänne asti vain tätä varten.', 'Uusi maku, uusi kunkku.'],
     win: ['Perinteet kumoon!', 'Maistuiko eksotiikka?', 'Pekaanit eivät valehtele.'],
   },
   makaroni: {

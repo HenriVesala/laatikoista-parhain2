@@ -9,7 +9,7 @@ import { persist, save, unlock } from './core/storage';
 import { AI } from './game/ai';
 import { BASE_ROSTER, CHARACTERS, ROSTER, type CharId } from './game/characters';
 import { DT, Fighter } from './game/fighter';
-import { Match, type GameEvent } from './game/match';
+import { ROUND_TIME, Match, type GameEvent } from './game/match';
 import { ARENAS, createArena, type Arena, type ArenaId } from './render/arenas';
 import { FighterView } from './render/fighterModel';
 import { FX } from './render/fx';
@@ -374,6 +374,7 @@ export class Game {
         break;
       case 'roundOver':
         if (!demo && this.mode === 'solo' && e.winner === 0 && m.f[0].hp >= m.f[0].maxHp * 0.9) this.triggerSecret('kaali');
+        if (!demo && this.mode === 'solo' && e.winner === 0 && ROUND_TIME * 60 - m.timer < 18 * 60) this.triggerSecret('bataatti');
         if (e.winner !== -1) {
           this.stage.winnerX = m.f[e.winner].x;
           this.stage.setMode('victory');
@@ -911,13 +912,11 @@ export class Game {
     this.secretPending = [];
     this.flawlessStreak = 0;
     const unlocked = this.unlockedSet();
-    const pool = shuffle(ROSTER.filter((c) => c !== player && c !== 'maksa' && unlocked.has(c) && (BASE_ROSTER.includes(c) || true)));
+    const pool = shuffle(ROSTER.filter((c) => c !== player && c !== 'maksa' && unlocked.has(c)));
     const regular = pool.slice(0, 3);
-    const rungs: Rung[] = regular.map((id, i) => ({ id, level: Math.min(4, 1 + i), arena: ARENA_ORDER[i % 3] }));
-    const challengers = (['bataatti'] as CharId[]).filter((c) => !unlocked.has(c) && c !== player);
-    challengers.forEach((id, k) => {
-      rungs.splice(Math.min(rungs.length, 2 + k * 2), 0, { id, level: 3 + k, arena: k === 0 ? 'uuni' : 'poyta', challenger: true });
-    });
+    // aina kolme tavallista ottelua: puuttuvat täytetään peilimatsilla omaa laatikkoa vastaan
+    while (regular.length < 3) regular.splice(Math.max(0, regular.length - 1), 0, player);
+    const rungs: Rung[] = regular.map((id, i) => ({ id, level: Math.min(4, 1 + i), arena: ARENA_ORDER[i % 3], shadow: id === player }));
     rungs.push({ id: 'maksa', level: 5, arena: 'piha', boss: true, shadow: player === 'maksa' });
     rungs.forEach((r, i) => {
       if (!r.challenger && !r.boss) r.arena = ARENA_ORDER[i % 3];
@@ -940,7 +939,8 @@ export class Game {
     const ids = this.secretPending.splice(0);
     ids.forEach((id, k) => {
       this.secretSeen.add(id);
-      this.ladder.splice(this.ladderIdx + 1 + k, 0, { id, level: 4, arena: id === 'kaali' ? 'piha' : 'uuni', challenger: true, secret: true });
+      const arena: ArenaId = id === 'kaali' ? 'piha' : id === 'makaroni' ? 'poyta' : 'uuni';
+      this.ladder.splice(this.ladderIdx + 1 + k, 0, { id, level: 4, arena, challenger: true, secret: true });
     });
     return ids.length;
   }
@@ -1278,7 +1278,7 @@ export class Game {
       sim: (p1: CharId, p2: CharId, l1 = 3, l2 = 3, boss = false) => {
         const m = new Match({ p1, p2, bossSide: boss ? 1 : undefined });
         const ais = [new AI(l1), new AI(l2)];
-        const stats = { frames: 0, rounds: 0, specials: [0, 0], hits: [0, 0], blocks: 0, stomps: 0, ko: 0, specialKo: 0, slowed: 0, poison: 0, timeups: 0, winner: -1, nan: false, stuck: 0 };
+        const stats = { frames: 0, rounds: 0, specials: [0, 0], hits: [0, 0], blocks: 0, stomps: 0, ko: 0, specialKo: 0, slowed: 0, poison: 0, timeups: 0, winner: -1, nan: false, stuck: 0, roundSecs: [] as { w: number; s: number }[] };
         let lastX = [0, 0], still = 0;
         while (m.phase !== 'matchEnd' && stats.frames < 60 * 60 * 8) {
           m.step([ais[0].think(m.f[0], m.f[1], m), ais[1].think(m.f[1], m.f[0], m)]);
@@ -1290,7 +1290,7 @@ export class Game {
             if (e.t === 'ko') { stats.ko++; if (e.special) stats.specialKo++; }
             if (e.t === 'slowed') stats.slowed++;
             if (e.t === 'poison') stats.poison++;
-            if (e.t === 'roundOver') stats.rounds++;
+            if (e.t === 'roundOver') { stats.rounds++; stats.roundSecs.push({ w: e.winner, s: (ROUND_TIME * 60 - m.timer) / 60 }); }
             if (e.t === 'matchOver') stats.winner = e.winner;
             if (e.t === 'announce' && e.text === 'AIKA LOPPUI!') stats.timeups++;
           }
