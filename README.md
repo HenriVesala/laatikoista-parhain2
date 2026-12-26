@@ -15,12 +15,12 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
 
 ## Pelattavaa
 
-- **Yksinpeli – tikapuut:** 3 vastustajaa, matkalla ilmestyvät haastajat (Bataatti- ja Makaronilaatikko)
+- **Yksinpeli – tikapuut:** 3 vastustajaa, matkalla ilmestyy haastaja (Bataattilaatikko)
   ja huipulla pomo, Rusinaruhtinas Maksalaatikko. Voitetut haastajat ja pomo avautuvat pelattaviksi
   (tallentuu selaimeen). Häviön jälkeen voi yrittää uudelleen, ja haastajan voi ohittaa.
 - **Salaiset haastajat** ilmestyvät tikapuille seuraavaksi otteluksi, kerran pelikertaa kohden:
-  Kaalilaatikko, kun voitat erän alle 10 %:n vahingoilla, ja Liha-perunasoselaatikko, kun tyrmäät
-  vastustajan erikoisiskulla.
+  Kaalilaatikko, kun voitat erän alle 10 %:n vahingoilla, Liha-perunasoselaatikko, kun tyrmäät
+  vastustajan erikoisiskulla, ja Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää.
 - **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
 - **Kahdeksan laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja erikoisisku:
   Lanttumaanjäristys, Imelletty rynnäkkö, Porkkanaraketit, Tulinen bataatti, Makaronimyrsky,

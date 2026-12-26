@@ -93,6 +93,8 @@ export class Game {
   /** salaiset haastajat: jo tällä pelikerralla ilmestyneet ja odottamassa olevat */
   private secretSeen = new Set<CharId>();
   private secretPending: CharId[] = [];
+  /** peräkkäiset ottelut voitettuna ilman hävittyä erää */
+  private flawlessStreak = 0;
   private vsArena: ArenaId | 'random' = 'random';
   private resultTimer = 0;
 
@@ -906,11 +908,12 @@ export class Game {
     this.mode = 'solo';
     this.secretSeen.clear();
     this.secretPending = [];
+    this.flawlessStreak = 0;
     const unlocked = this.unlockedSet();
     const pool = shuffle(ROSTER.filter((c) => c !== player && c !== 'maksa' && unlocked.has(c) && (BASE_ROSTER.includes(c) || true)));
     const regular = pool.slice(0, 3);
     const rungs: Rung[] = regular.map((id, i) => ({ id, level: Math.min(4, 1 + i), arena: ARENA_ORDER[i % 3] }));
-    const challengers = (['bataatti', 'makaroni'] as CharId[]).filter((c) => !unlocked.has(c) && c !== player);
+    const challengers = (['bataatti'] as CharId[]).filter((c) => !unlocked.has(c) && c !== player);
     challengers.forEach((id, k) => {
       rungs.splice(Math.min(rungs.length, 2 + k * 2), 0, { id, level: 3 + k, arena: k === 0 ? 'uuni' : 'poyta', challenger: true });
     });
@@ -1118,6 +1121,8 @@ export class Game {
       persist();
       music.sting('fanfare', 'sylvia');
       const newly = rung.challenger || rung.boss ? unlock(rung.id) : false;
+      this.flawlessStreak = m.f[1].wins === 0 ? this.flawlessStreak + 1 : 0;
+      if (this.flawlessStreak >= 3) this.triggerSecret('makaroni');
       const secrets = this.insertSecrets();
       const last = this.ladderIdx >= this.ladder.length - 1;
       const next = () => {
@@ -1141,6 +1146,7 @@ export class Game {
         else next();
       }, undefined, 0, true);
     } else {
+      this.flawlessStreak = 0;
       music.sting('defeat', 'sylvia');
       const lf = m.f[1];
       const el = this.setScreen('result', `
