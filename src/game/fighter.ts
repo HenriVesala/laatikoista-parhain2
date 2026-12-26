@@ -86,6 +86,8 @@ export class Fighter {
   counter = false;
   /** pyörryksen kesto ruutuina */
   dizzyFrames = 75;
+  /** punajuuren värjäämä: ruutuja jäljellä, ottaa enemmän vahinkoa */
+  stained = 0;
   /** soseen liimaama: ruutuja jäljellä */
   slow = 0;
   /** viimeisin osuman laji, jolla kestävyys laski */
@@ -119,6 +121,7 @@ export class Fighter {
     this.invuln = 0;
     this.armor = false;
     this.slow = 0;
+    this.stained = 0;
     this.spec2 = false;
     this.counter = false;
     this.lastHitKind = '';
@@ -370,6 +373,7 @@ export class Fighter {
     this.stateTime++;
     if (this.invuln > 0) this.invuln--;
     if (this.slow > 0) this.slow--;
+    if (this.stained > 0) this.stained--;
     if (this.exprTimer > 0 && --this.exprTimer === 0) this.expression = this.hp < this.maxHp * 0.25 ? 'tired' : 'normal';
     if (this.comboTimer > 0 && --this.comboTimer === 0) this.combo = 0;
     this.sinceSpend++;

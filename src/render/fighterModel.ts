@@ -277,6 +277,49 @@ export class FighterView {
         g.add(jam);
         break;
       }
+      case 'beet': {
+        // punajuurikuutioita ja smetanatilkka tillillä
+        const beet = std(0x7a0e38, { roughness: 0.4 });
+        const cube = new THREE.BoxGeometry(0.09, 0.07, 0.09);
+        scatter(18, () => new THREE.Mesh(cube, beet));
+        const cream = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 10), std(0xfbf7ee, { roughness: 0.6 }));
+        cream.scale.set(1.2, 0.45, 1);
+        cream.position.set(0.15, top + 0.02, 0.05);
+        const dill = std(0x3f8f2a, { roughness: 0.7 });
+        for (let i = 0; i < 5; i++) {
+          const d = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.16, 4), dill);
+          d.position.set(0.15 + (r() - 0.5) * 0.2, top + 0.1, 0.05 + (r() - 0.5) * 0.15);
+          d.rotation.set((r() - 0.5) * 1.2, 0, (r() - 0.5) * 1.2);
+          g.add(d);
+        }
+        g.add(cream);
+        break;
+      }
+      case 'fish': {
+        // kuoresta sojottavia hopeisia silakanpyrstöjä
+        const silver = std(0xb8c4cc, { metalness: 0.6, roughness: 0.3 });
+        const fin = new THREE.ConeGeometry(0.09, 0.22, 3);
+        for (let i = 0; i < 5; i++) {
+          const tail = new THREE.Group();
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.16, 6), silver);
+          const f1 = new THREE.Mesh(fin, silver);
+          f1.position.y = 0.14;
+          f1.rotation.z = Math.PI;
+          f1.scale.set(1.4, 0.7, 0.3);
+          tail.add(stem, f1);
+          tail.position.set((i - 2) * (FOOD_W - 0.4) / 4, top + 0.06, (r() - 0.5) * (FOOD_D - 0.4));
+          tail.rotation.set((r() - 0.5) * 0.5, r() * 3, (r() - 0.5) * 0.6);
+          g.add(tail);
+        }
+        const dill = std(0x3f8f2a, { roughness: 0.7 });
+        const dg = new THREE.BoxGeometry(0.03, 0.012, 0.05);
+        scatter(16, () => {
+          const m = new THREE.Mesh(dg, dill);
+          m.position.y = top + 0.01;
+          return m;
+        });
+        break;
+      }
       case 'mash': {
         // pursotettuja perunasosehuippuja, kärjet ruskistuneet
         const cream = std(0xf7ecc8, { roughness: 0.85 });

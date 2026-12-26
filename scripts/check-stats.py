@@ -4,7 +4,7 @@ s=open(__import__('os').path.join(__import__('os').path.dirname(__file__), '..',
 rows = re.findall(r"  (\w+): \{\n    id: '\w+',.*?power: (\d+), speed: (\d+), jump: (\d+), juice: (\d+), guard: (\d+), hp: (\d+)", s, re.S)
 C={r[0]:[int(x) for x in r[1:]] for r in rows}
 N=['power','speed','jump','juice','guard','hp']
-START=['lanttu','peruna','porkkana']; CHAL=['bataatti','makaroni','lihaperuna','kaali']
+START=['lanttu','peruna','porkkana']; CHAL=['bataatti','makaroni','lihaperuna','kaali','punajuuri','silakka']
 norm=lambda v,i: (v-100)/4.4 if i==5 else v   # kestävyys samalle asteikolle (100..144 -> 0..10)
 ok=True
 def bad(msg):

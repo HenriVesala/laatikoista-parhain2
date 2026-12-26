@@ -117,6 +117,19 @@ export const sfx = {
       case 'tornado':
         for (let i = 0; i < 8; i++) noise(0.14, 0.25, 'bandpass', 600 + (i % 2) * 900, 1800, 2, t + i * 0.13);
         break;
+      case 'stain':
+        noise(0.6, 0.4, 'lowpass', 600, 200, 1.5, t + 0.2);
+        tone('sine', 180, 90, 0.5, 0.15, t + 0.2);
+        break;
+      case 'hook':
+        noise(0.15, 0.4, 'bandpass', 1500, 400, 3, t + 0.12);
+        break;
+      case 'school':
+        for (let i = 0; i < 6; i++) tone('sine', 900 + i * 60, 500, 0.08, 0.06, t + 0.16 + i * 0.116);
+        break;
+      case 'salt':
+        noise(0.35, 0.35, 'highpass', 3000, 6000, 1, t + 0.12);
+        break;
       case 'swap':
         noise(0.18, 0.4, 'bandpass', 2500, 600, 2, t + 0.08);
         tone('square', 900, 1800, 0.08, 0.08, t + 0.08);

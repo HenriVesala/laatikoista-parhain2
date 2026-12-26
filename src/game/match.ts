@@ -5,7 +5,7 @@ import { ARENA_HALF, ATTACKS, BODY_H, DT, Fighter, HALF_W, MAX_METER } from './f
 export const ROUND_TIME = 60;
 export const WINS_NEEDED = 2;
 
-export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave' | 'mash' | 'cloud' | 'ketchup' | 'jam';
+export type ProjKind = 'carrot' | 'fireball' | 'raisin' | 'shockwave' | 'mash' | 'cloud' | 'ketchup' | 'jam' | 'beet' | 'root' | 'fish';
 
 export interface Projectile {
   id: number;
@@ -27,6 +27,10 @@ export interface Projectile {
   slow?: number;
   /** osuma vie Joulumieltä */
   drain?: number;
+  /** värjää (ruutua) */
+  stain?: number;
+  /** nykäisee kohteen ampujan eteen */
+  pull?: boolean;
 }
 
 export type GameEvent =
@@ -42,6 +46,7 @@ export type GameEvent =
   | { t: 'stunned'; who: 0 | 1; x: number; y: number }
   | { t: 'heal'; who: 0 | 1; x: number; y: number }
   | { t: 'swapped'; a: 0 | 1; x0: number; x1: number }
+  | { t: 'fxText'; x: number; y: number; text: string; color: string }
   | { t: 'roundStart'; round: number }
   | { t: 'fight' }
   | { t: 'roundOver'; winner: 0 | 1 | -1 }
@@ -70,6 +75,10 @@ export interface HitSpec {
   guardMul?: number;
   /** vie Joulumieltä */
   drain?: number;
+  /** värjää kohteen (ruutua) */
+  stain?: number;
+  /** vie Mehevyyttä (torjuttuna puolet) */
+  staminaDrain?: number;
   kind: string;
   heavy: boolean;
   x: number;
@@ -332,7 +341,7 @@ export class Match {
     }
     if (blocking) {
       def.hp = Math.max(1, def.hp - h.dmg * 0.12 * att.dmgScale);
-      def.stamina -= h.dmg * 2.1 * def.stats.guardCost * (h.guardMul ?? 1);
+      def.stamina -= h.dmg * 2.1 * def.stats.guardCost * (h.guardMul ?? 1) + (h.staminaDrain ?? 0) * 0.5;
       if (h.kind === 'light' || h.kind === 'heavy') att.stamina = Math.max(0, att.stamina - h.dmg * def.stats.guardDrain);
       def.vx = dir * h.kb * 0.6;
       def.gainMeter(h.dmg * 0.4);
@@ -355,12 +364,17 @@ export class Match {
     def.combo = def.comboTimer > 0 ? def.combo + 1 : 1;
     def.comboTimer = 50;
     const scale = Math.max(0.45, 1 - (def.combo - 1) * 0.12);
-    const dmg = h.dmg * att.stats.dmgMul * att.dmgScale * scale;
+    const dmg = h.dmg * att.stats.dmgMul * att.dmgScale * scale * (def.stained > 0 ? 1.3 : 1);
     def.hp = Math.max(0, def.hp - dmg);
     def.bruise = Math.min(1, def.bruise + dmg / def.maxHp);
     def.lastHitFrame = this.frame;
     def.lastHitKind = h.kind;
     if (h.drain) def.meter = Math.max(0, def.meter - h.drain);
+    if (h.staminaDrain) def.stamina = Math.max(0, def.stamina - h.staminaDrain);
+    if (h.stain && def.hp > 0) {
+      def.stained = Math.max(def.stained, h.stain);
+      this.emit({ t: 'fxText', x: def.x, y: def.y + 2.1, text: 'VÄRJÄTTY!', color: '#e0407e' });
+    }
     if (h.slow && def.hp > 0) {
       def.slow = Math.max(def.slow, h.slow);
       this.emit({ t: 'slowed', victim: vi, x: def.x, y: 1.6 });
@@ -571,6 +585,48 @@ export class Match {
         if (t >= 38) f.setState('idle');
         break;
       }
+      case 'stain': {
+        // punajuuriliemi vyöryy lattiaa pitkin eteenpäin
+        f.vx = 0;
+        if (t === 12) {
+          this.spawn({ owner: side, kind: 'beet', x: f.x + f.facing * 0.9, y: 0.15, vx: f.facing * 11, vy: 0, gravity: 0, r: 0.5, dmg: 12, kb: 2.5, knockdown: false, life: 110, stain: 300 });
+        }
+        if (t >= 30) f.setState('idle');
+        break;
+      }
+      case 'hook': {
+        f.vx = 0;
+        if (t === 8) {
+          this.spawn({ owner: side, kind: 'root', x: f.x + f.facing * 0.9, y: 0.95, vx: f.facing * 16, vy: 0, gravity: 0, r: 0.3, dmg: 8, kb: 0, knockdown: false, life: 26, pull: true });
+        }
+        if (t >= 28) f.setState('idle');
+        break;
+      }
+      case 'school': {
+        // silakkaparvi: kuusi kalaa eri korkeuksilla takaa ohi
+        f.vx = 0;
+        const heights = [0.45, 1.3, 2.05, 0.45, 1.3, 2.05];
+        if (t >= 10 && t <= 45 && (t - 10) % 7 === 0) {
+          const i = (t - 10) / 7;
+          this.spawn({ owner: side, kind: 'fish', x: f.x - f.facing * 0.6, y: heights[i], vx: f.facing * 11, vy: 0, gravity: 0, r: 0.3, dmg: 7, kb: 1.5, knockdown: i === 5, life: 100 });
+        }
+        if (t >= 52) f.setState('idle');
+        break;
+      }
+      case 'salt': {
+        f.vx = 0;
+        if (t === 8) {
+          this.emit({ t: 'cue', who: side, cue: 'saltspray', x: f.x + f.facing * 1.3, y: 1.0 });
+          const front = f.x + f.facing * HALF_W;
+          const dx = (opp.x - front) * f.facing;
+          if (dx > -HALF_W && dx < 1.9 + HALF_W && Math.abs(opp.y - f.y) < 1.6 && opp.invuln <= 0 && opp.state !== 'ko') {
+            this.applyHit(f, opp, { dmg: 8, kb: 2, launch: 0, hitstun: 22, blockstun: 12, hitstop: 5, staminaDrain: 45, kind: 'salt', heavy: false, x: front + f.facing * 0.8, y: f.y + 1.0 });
+            this.emit({ t: 'fxText', x: opp.x, y: opp.y + 2.1, text: 'SUOLAA!', color: '#e8f4ff' });
+          }
+        }
+        if (t >= 26) f.setState('idle');
+        break;
+      }
       case 'swap': {
         // nopea lyönti; osuessa tai torjuttuna laatikot vaihtavat paikkaa
         f.vx = 0;
@@ -749,7 +805,7 @@ export class Match {
       const tgt = this.f[p.owner === 0 ? 1 : 0];
       const att = this.f[p.owner];
       if (tgt.invuln > 0 || tgt.state === 'ko') continue;
-      if (p.kind === 'shockwave' && tgt.y > 0.35) continue;
+      if ((p.kind === 'shockwave' || p.kind === 'beet') && tgt.y > 0.35) continue;
       const hb = this.hurtbox(tgt);
       const cx = Math.max(hb.x0, Math.min(p.x, hb.x1));
       const cy = Math.max(hb.y0, Math.min(p.y, hb.y1));
@@ -757,12 +813,21 @@ export class Match {
       p.dead = true;
       this.applyHit(att, tgt, {
         dmg: p.dmg, kb: p.kb, launch: p.knockdown ? 5 : 0, hitstun: 20, blockstun: 12, hitstop: p.knockdown ? 9 : 4,
-        knockdown: p.knockdown, kind: p.kind, heavy: p.knockdown || p.kind === 'mash', x: p.x, y: p.y, slow: p.slow, drain: p.drain,
+        knockdown: p.knockdown, kind: p.kind, heavy: p.knockdown || p.kind === 'mash', x: p.x, y: p.y, slow: p.slow, drain: p.drain, stain: p.stain,
       });
+      // juurikoukku nykäisee kohteen eteen (ei torjuttuna)
+      if (p.pull && tgt.hp > 0 && tgt.state !== 'blockstun' && tgt.state !== 'dizzy') {
+        const nx = att.x + att.facing * (HALF_W * 2 + 0.15);
+        tgt.x = Math.max(-ARENA_HALF + HALF_W, Math.min(ARENA_HALF - HALF_W, nx));
+        tgt.vx = 0;
+        tgt.facing = att.x >= tgt.x ? 1 : -1;
+        if (tgt.state === 'hitstun') tgt.stunFrames = 34; // aikaa jatkoiskulle
+        this.emit({ t: 'fxText', x: tgt.x, y: tgt.y + 2.1, text: 'NYKÄS!', color: '#e0407e' });
+      }
       this.emit({ t: 'projDie', kind: p.kind, x: p.x, y: p.y });
     }
     // vastakkaiset ammukset kumoavat toisensa
-    const live = this.projectiles.filter((p) => !p.dead && p.kind !== 'raisin' && p.kind !== 'shockwave' && p.kind !== 'cloud' && p.kind !== 'jam');
+    const live = this.projectiles.filter((p) => !p.dead && p.kind !== 'raisin' && p.kind !== 'shockwave' && p.kind !== 'cloud' && p.kind !== 'jam' && p.kind !== 'beet' && p.kind !== 'fish');
     for (let i = 0; i < live.length; i++) {
       for (let j = i + 1; j < live.length; j++) {
         const p = live[i], q = live[j];

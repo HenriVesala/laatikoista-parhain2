@@ -139,6 +139,34 @@ export class FX {
         g.add(r);
         break;
       }
+      case 'beet': {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0x9e1a4a, { roughness: 0.15 }));
+        m.scale.set(1.5, 0.6, 1);
+        g.add(m);
+        break;
+      }
+      case 'root': {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.11, 0.9, 8), std(0x7a1e3e, { roughness: 0.6 }));
+        m.rotation.z = Math.PI / 2;
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.25, 5), std(0x3f8f2a));
+        leaf.rotation.z = Math.PI / 2;
+        leaf.position.x = -0.55;
+        g.add(m, leaf);
+        break;
+      }
+      case 'fish': {
+        const silver = std(0xc0ccd4, { metalness: 0.6, roughness: 0.3 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), silver);
+        body.scale.set(1.8, 0.6, 0.5);
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 3), silver);
+        tail.rotation.z = Math.PI / 2;
+        tail.position.x = -0.42;
+        tail.scale.set(1, 1, 0.3);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), std(0x111111));
+        eye.position.set(0.24, 0.04, 0.09);
+        g.add(body, tail, eye);
+        break;
+      }
       case 'ketchup': {
         const blob = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), std(0xc8141e, { roughness: 0.2 }));
         blob.scale.set(1.6, 0.8, 0.8);
@@ -215,6 +243,14 @@ export class FX {
         fire = p;
         v.rotation.y = time * 6;
         if (Math.random() < 0.6) this.puff(p.x - Math.sign(p.vx) * 0.3, p.y + (Math.random() - 0.5) * 0.3, 0.1, 0xff6a10, 0.5, 0.6, 0.4, true);
+      } else if (p.kind === 'beet') {
+        v.scale.set(1 + Math.sin(time * 25) * 0.1, 1 + Math.random() * 0.25, 1);
+        if (Math.random() < 0.5) this.puff(p.x, 0.25, 0.1, 0x9e1a4a, 0.35, 0.8, 0.4);
+      } else if (p.kind === 'root') {
+        v.scale.x = Math.sign(p.vx) || 1;
+      } else if (p.kind === 'fish') {
+        v.scale.x = Math.sign(p.vx) || 1;
+        v.rotation.y = Math.sin(time * 30 + p.id) * 0.4;
       } else if (p.kind === 'ketchup') {
         v.rotation.z = Math.atan2(p.vy, p.vx);
         if (Math.random() < 0.4) this.puff(p.x - Math.sign(p.vx) * 0.3, p.y, 0.1, 0xc8141e, 0.18, -0.5, 0.35);

@@ -73,7 +73,7 @@ export class AI {
     }
     const threat = match.projectiles.find((p) => p.kind !== 'cloud' && p.owner !== me.side && Math.sign(me.x - p.x) === Math.sign(p.vx) && Math.abs(me.x - p.x) < 3.2);
     if (threat && me.actionable && Math.random() < c.block * 0.9) {
-      if (threat.kind === 'shockwave' || (threat.kind !== 'raisin' && Math.random() < 0.4)) {
+      if (threat.kind === 'shockwave' || threat.kind === 'beet' || (threat.kind !== 'raisin' && threat.kind !== 'fish' && Math.random() < 0.4)) {
         inp.jumpP = true;
         inp.up = true;
       } else inp.block = true;
@@ -112,6 +112,8 @@ export class AI {
         (kind === 'rockets' || kind === 'fireball') ? dist > 1.5 :
         kind === 'mash' ? dist > 1.2 && dist < 7.5 :
         kind === 'dash' ? dist < 5 :
+        kind === 'stain' ? dist < 6.5 && opp.grounded :
+        kind === 'school' ? dist > 1.2 :
         kind === 'leap' ? false :
         kind === 'cloud' ? dist < 4 :
         kind === 'raisins' ? true :
@@ -126,6 +128,11 @@ export class AI {
       }
     }
 
+    // vastustaja lyöntietäisyydellä ja iskun jäljiltä jumissa (esim. Juurikoukku) -> jatkoisku
+    if (opp.state === 'hitstun' && opp.stunFrames - opp.stateTime > 10 && me.actionable && dist < ATTACKS.heavy.reach && Math.random() < c.combo * 0.5) {
+      inp.heavyP = true;
+      return inp;
+    }
     // vastustaja selkä päin (esim. Vipinävaihdon jälkeen) -> lyö heti, torjunta ei pidä
     const backTurned = opp.facing !== (me.x >= opp.x ? 1 : -1) && opp.grounded && opp.state !== 'knockdown' && opp.state !== 'ko';
     if (backTurned && me.actionable && dist < ATTACKS.light.reach && Math.random() < c.combo) {
@@ -139,6 +146,8 @@ export class AI {
       const good =
         k2 === 'slam' ? dist < 1.1 && opp.grounded :
         k2 === 'swap' ? dist < 0.9 :
+        k2 === 'hook' ? dist > 2 && dist < 5.5 :
+        k2 === 'salt' ? dist < 1.5 && opp.stamina > 40 :
         k2 === 'counter' ? seen.attacking && dist < 1.6 :
         k2 === 'uppercut' ? (!opp.grounded && near) || opp.state === 'stomp' :
         k2 === 'stew' ? dist > 3 && me.hp < me.maxHp * 0.95 :

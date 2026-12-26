@@ -95,6 +95,8 @@ export class Game {
   private secretPending: CharId[] = [];
   /** peräkkäiset ottelut voitettuna ilman hävittyä erää */
   private flawlessStreak = 0;
+  /** pelaajan torjunnat tässä ottelussa (Silakan ehto) */
+  private blocksThisMatch = 0;
   private vsArena: ArenaId | 'random' = 'random';
   private resultTimer = 0;
 
@@ -240,6 +242,8 @@ export class Game {
         if (f.state === 'special' && f.activeSpecial === 'dash' && f.stateTime >= 8) this.fx.puff(f.x, f.y + 0.8, 0, f.def.food.base, 1.3, 0, 0.22);
         if (f.counter) this.views[i]?.setFlash(0xffd35a, 0.35);
       }
+      // punajuuren värjäämä hehkuu purppuraa
+      for (let i = 0; i < 2; i++) if (m.f[i].stained > 0 && Math.random() < dt * 20) this.views[i]?.setFlash(0xb0205a, 0.3);
       // soseen liimaama: valuvaa sosetta jaloissa
       for (const f of m.f) if (f.slow > 0 && Math.random() < dt * 14) this.fx.puff(f.x + (Math.random() - 0.5) * 1.2, f.y + 0.25 + Math.random() * 0.5, 0.5, 0xf7ecc8, 0.3, -0.4, 0.6);
       if (this.mode !== 'demo' && this.screen === 'fight') {
@@ -292,6 +296,9 @@ export class Game {
     const m = this.match!;
     const demo = this.mode === 'demo';
     switch (e.t) {
+      case 'fxText':
+        this.fx.popText(e.x, e.y, 'custom', e.text, e.color);
+        break;
       case 'swapped':
         for (const x of [e.x0, e.x1]) this.fx.puff(x, 0.9, 0.2, 0xffa060, 1.4, 0.4, 0.35, true);
         this.fx.popText((e.x0 + e.x1) / 2, 2.2, 'custom', 'VIUH!', '#ffa060');
@@ -327,6 +334,7 @@ export class Game {
         this.fx.sparks(e.x, e.y, 0xffe08a, e.heavy ? 8 : 4);
         if (e.kind === 'air') this.fx.popText(e.x, e.y, 'custom', 'ILMAOSUMA!', '#7fd8ff');
         else if (!demo || Math.random() < 0.5) this.fx.popText(e.x, e.y, e.heavy ? 'heavy' : 'light');
+        if (!demo && this.mode === 'solo' && e.attacker === 0 && e.combo >= 6) this.triggerSecret('punajuuri');
         if (!demo) {
           sfx.hit(e.heavy, 0.85 + Math.random() * 0.3);
           if (e.combo >= 3) this.hud.combo(e.attacker, e.combo);
@@ -334,6 +342,7 @@ export class Game {
         break;
       }
       case 'block':
+        if (!demo && this.mode === 'solo' && e.victim === 0 && ++this.blocksThisMatch >= 10) this.triggerSecret('silakka');
         this.fx.sparks(e.x, e.y, 0x9fd0ff, 5);
         this.fx.popText(e.x, e.y, 'block');
         if (!demo) sfx.block();
@@ -421,6 +430,9 @@ export class Game {
       case 'land':
         this.fx.dust(x, 3, dust);
         if (!demo) sfx.land(false);
+        break;
+      case 'saltspray':
+        for (let i = 0; i < 14; i++) this.fx.puff(x + (Math.random() - 0.5) * 1.4, 0.7 + Math.random() * 0.8, 0.3, 0xf4f8ff, 0.3, 0.3, 0.5);
         break;
       case 'bigland':
         this.fx.dust(x, 16, dust);
@@ -970,7 +982,7 @@ export class Game {
     const ids = this.secretPending.splice(0);
     ids.forEach((id, k) => {
       this.secretSeen.add(id);
-      const arena: ArenaId = id === 'kaali' ? 'piha' : id === 'makaroni' ? 'poyta' : 'uuni';
+      const arena: ArenaId = id === 'kaali' || id === 'silakka' ? 'piha' : id === 'makaroni' || id === 'punajuuri' ? 'poyta' : 'uuni';
       this.ladder.splice(this.ladderIdx + 1 + k, 0, { id, level: 4, arena, challenger: true, secret: true });
     });
     return ids.length;
@@ -1060,6 +1072,7 @@ export class Game {
     this.clearFight();
     this.clearPreviews();
     this.loadArena(cfg.arena);
+    this.blocksThisMatch = 0;
     this.match = new Match({ p1: cfg.p1, p2: cfg.p2, bossSide: cfg.boss ? 1 : undefined, shadowSide: cfg.shadow ? 1 : undefined });
     this.createViews();
     this.ais = [cfg.cpu[0] ? new AI(cfg.levels[0]) : null, cfg.cpu[1] ? new AI(cfg.levels[1]) : null];

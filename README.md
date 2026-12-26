@@ -19,9 +19,10 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   (tallentuu selaimeen). Häviön jälkeen voi yrittää uudelleen, ja haastajan voi ohittaa.
 - **Salaiset haastajat** ilmestyvät tikapuille seuraavaksi otteluksi, kerran pelikertaa kohden:
   Bataattilaatikko, kun voitat erän alle 18 sekunnissa, Kaalilaatikko, kun voitat erän alle 10 %:n vahingoilla, Liha-perunasoselaatikko, kun tyrmäät
-  vastustajan erikoisiskulla, ja Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää.
+  vastustajan erikoisiskulla, Makaronilaatikko, kun voitat kolme ottelua putkeen häviämättä erää,
+  Punajuurilaatikko, kun teet 6 osuman sarjan, ja Silakkalaatikko, kun torjut 10 iskua yhdessä ottelussa.
 - **Kaksinpeli** samalla näppäimistöllä tai kahdella peliohjaimella, areenan valinta.
-- **Kahdeksan laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja kaksi erikoisiskua. Pääisku vaatii täyden
+- **Kymmenen laatikkoa**, jokaisella oma vuoka, patakintaat, koriste ja kaksi erikoisiskua. Pääisku vaatii täyden
   Joulumielen ja tehdään puolustus + erikois (↓ + C), erikoislyönti (pelkkä erikois) vie kolmanneksen Joulumielestä:
 
   | Laatikko | Erikoisisku (täysi Joulumieli) | Erikoislyönti (⅓ Joulumieltä) |
@@ -33,6 +34,8 @@ npm run build      # tuotantoversio dist/-kansioon (npm run preview näyttää s
   | Makaroni | Makaronimyrsky | Ketsuppisuihku – vie Joulumieltä |
   | Liha-peruna | Soseläjäys – liimaa hitaaksi | Kauhannosto – pudottaa hyppääjät |
   | Kaali | Kaalipilvi – katku kalvaa | Hauduttelu – palauttaa kestävyyttä |
+  | Punajuuri | Punaliemi – värjää: +30 % vahinkoa 5 s | Juurikoukku – nykäisee vastustajan eteen |
+  | Silakka | Silakkaparvi – kaloja eri korkeuksilla | Suolasuihku – kuivattaa Mehevyyden |
   | Maksa | Rusinasade | Puolukka-ansa – hillolätäkkö lattialle |
 
 - **Kolme areenaa:** Joulupöytä (himmeli, kynttilät, kinkku, piparkakkutalo, lumisade ikkunan takana),

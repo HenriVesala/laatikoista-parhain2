@@ -1,9 +1,10 @@
-export type CharId = 'lanttu' | 'peruna' | 'porkkana' | 'bataatti' | 'makaroni' | 'lihaperuna' | 'kaali' | 'maksa';
+export type CharId = 'lanttu' | 'peruna' | 'porkkana' | 'bataatti' | 'makaroni' | 'lihaperuna' | 'kaali' | 'punajuuri' | 'silakka' | 'maksa';
 export type SpecialKind =
   | 'quake' | 'rush' | 'rockets' | 'fireball' | 'tornado' | 'raisins' | 'mash' | 'cloud'
-  | 'dash' | 'leap' | 'slam' | 'counter' | 'ketchup' | 'uppercut' | 'stew' | 'jam' | 'swap';
+  | 'dash' | 'leap' | 'slam' | 'counter' | 'ketchup' | 'uppercut' | 'stew' | 'jam' | 'swap'
+  | 'stain' | 'hook' | 'school' | 'salt';
 export type DishKind = 'enamel' | 'glass' | 'ceramic' | 'terracotta' | 'foil' | 'iron';
-export type Garnish = 'crumbs' | 'butter' | 'carrot' | 'pecan' | 'macaroni' | 'raisins' | 'mash' | 'cabbage';
+export type Garnish = 'crumbs' | 'butter' | 'carrot' | 'pecan' | 'macaroni' | 'raisins' | 'mash' | 'cabbage' | 'beet' | 'fish';
 
 export interface CharDef {
   id: CharId;
@@ -156,6 +157,42 @@ export const CHARACTERS: Record<CharId, CharDef> = {
     intro: ['Tuskin sain naarmua sinulta. Nyt on minun vuoroni.', 'Haistatko sen? Se olen minä.'],
     win: ['Tuuleta huone.', 'Hapan, mutta voittaja.', 'Puolukkaa kyytipojaksi.'],
   },
+  punajuuri: {
+    id: 'punajuuri',
+    name: 'Punajuurilaatikko',
+    epithet: 'Värjäävä raivo',
+    tag: 'Hyökkäävä',
+    desc: 'Purppurainen ja pistävän makea. Lyö kovaa ja värjää kaiken, mihin koskee – värjätty vastustaja kärsii jokaisesta iskusta enemmän.',
+    food: { base: 0x9e1a4a, light: 0xc8406e, dark: 0x5e0c2a, crust: 0x4a0a20 },
+    dish: { kind: 'ceramic', color: 0xfaf3f6, rim: 0x7b1f4f },
+    mitt: { color: 0x6a1b9a, pattern: 0xf8bbd0 },
+    power: 9, speed: 4, jump: 6, juice: 9, guard: 3, hp: 118,
+    special: { kind: 'stain', name: 'Punaliemi', desc: 'Lattiaa pitkin vyöryvä punajuuriliemi. Värjätty vastustaja ottaa 30 % enemmän vahinkoa viiden sekunnin ajan.' },
+    special2: { kind: 'hook', name: 'Juurikoukku', desc: 'Pitkä juurenpiiska, joka nykäisee vastustajan suoraan eteesi.' },
+    garnish: 'beet',
+    unlock: 'secret',
+    hint: 'Tee 6 osuman sarja',
+    intro: ['Kuusi osumaa putkeen? Minä värjään sinut kokonaan.', 'Tästä jää jäljet.'],
+    win: ['Punainen sopii sinulle.', 'Ei lähde pesussakaan.', 'Juuret pitävät.'],
+  },
+  silakka: {
+    id: 'silakka',
+    name: 'Silakkalaatikko',
+    epithet: 'Saariston sitkeä',
+    tag: 'Liukas',
+    desc: 'Kalanpyrstöt sojottavat kuoresta. Ketterä ja vaikea lyödä läpi, mutta kevyt kädestään. Suolainen meri-ilma kuivattaa vastustajan.',
+    food: { base: 0xe8cf8a, light: 0xf6e6b4, dark: 0xa88440, crust: 0xc8902e },
+    dish: { kind: 'enamel', color: 0x2a5d8a, rim: 0xf4f4f4 },
+    mitt: { color: 0x1565c0, pattern: 0xffffff },
+    power: 5, speed: 8, jump: 9, juice: 3, guard: 8, hp: 116,
+    special: { kind: 'school', name: 'Silakkaparvi', desc: 'Kokonainen parvi silakoita ui eri korkeuksilla vastustajaa päin – yli ei ehdi hypätä.' },
+    special2: { kind: 'salt', name: 'Suolasuihku', desc: 'Lähelle osuva suolapilvi, joka kuivattaa vastustajan Mehevyyden – torjuttunakin puoliksi.' },
+    garnish: 'fish',
+    unlock: 'secret',
+    hint: 'Torju 10 iskua yhdessä ottelussa',
+    intro: ['Kymmenen torjuntaa. Tunnen saariston sitkeyden sinussa.', 'Suolaista kyytiä tiedossa.'],
+    win: ['Meri antaa, meri ottaa.', 'Liian suolaista sinulle?', 'Pyrstö pystyssä.'],
+  },
   maksa: {
     id: 'maksa',
     name: 'Maksalaatikko',
@@ -175,9 +212,9 @@ export const CHARACTERS: Record<CharId, CharDef> = {
   },
 };
 
-export const ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana', 'bataatti', 'makaroni', 'lihaperuna', 'kaali', 'maksa'];
+export const ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana', 'bataatti', 'makaroni', 'lihaperuna', 'kaali', 'punajuuri', 'silakka', 'maksa'];
 /** iskut, joiden tyrmäys lasketaan erikoisiskuksi */
-export const SPECIAL_HIT_KINDS = new Set(['shockwave', 'rush', 'carrot', 'fireball', 'tornado', 'raisin', 'mash', 'cloud', 'dash', 'leap', 'slam', 'counter', 'ketchup', 'uppercut', 'jam', 'swap']);
+export const SPECIAL_HIT_KINDS = new Set(['shockwave', 'rush', 'carrot', 'fireball', 'tornado', 'raisin', 'mash', 'cloud', 'dash', 'leap', 'slam', 'counter', 'ketchup', 'uppercut', 'jam', 'swap', 'beet', 'root', 'fish', 'salt']);
 export const BASE_ROSTER: CharId[] = ['lanttu', 'peruna', 'porkkana'];
 
 /** Pelilogiikan johdetut arvot näyttöarvoista */

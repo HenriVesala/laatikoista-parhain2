@@ -118,7 +118,7 @@ html, body {
 .special b { color: var(--gold); }
 .grid { display: flex; justify-content: center; gap: clamp(8px, 1.2vw, 18px); flex-wrap: wrap; padding-bottom: 1vh; }
 .card {
-  position: relative; width: clamp(92px, 10vw, 140px); padding: 10px 6px 8px; border-radius: 16px; text-align: center; cursor: pointer;
+  position: relative; width: clamp(80px, 8.4vw, 124px); padding: 10px 6px 8px; border-radius: 16px; text-align: center; cursor: pointer;
   background: rgba(30, 12, 6, 0.85); border: 3px solid rgba(255, 255, 255, 0.15); transition: transform 0.12s, border-color 0.12s;
 }
 .card span { display: block; font: 800 clamp(11px, 1vw, 14px) var(--body); margin-top: 6px; }
