@@ -344,18 +344,18 @@ export class Game {
         this.fx.crumbBurst(e.x, e.y, dir, this.colorsOf(e.victim), e.heavy ? 24 : 10, e.heavy ? 1.3 : 1);
         this.fx.sparks(e.x, e.y, 0xffe08a, e.heavy ? 8 : 4);
         if (e.kind === 'air') this.fx.popText(e.x, e.y, 'custom', 'ILMAOSUMA!', '#7fd8ff');
-        else if (!demo || Math.random() < 0.5) this.fx.popText(e.x, e.y, e.heavy ? 'heavy' : 'light');
+        else if (!demo || Math.random() < 0.5) this.fx.popText(e.x, e.y, e.heavy ? 'heavy' : 'light', undefined, undefined, att.def.id === 'jansson');
         if (!demo && this.mode === 'solo' && e.attacker === 0 && e.combo >= 6) this.triggerSecret('punajuuri');
         if (!demo) {
           sfx.hit(e.heavy, 0.85 + Math.random() * 0.3);
-          if (e.combo >= 3) this.hud.combo(e.attacker, e.combo);
+          if (e.combo >= 3) this.hud.combo(e.attacker, e.combo, att.def.id === 'jansson');
         }
         break;
       }
       case 'block':
         if (!demo && this.mode === 'solo' && e.victim === 0 && ++this.blocksThisMatch >= 10) this.triggerSecret('silakka');
         this.fx.sparks(e.x, e.y, 0x9fd0ff, 5);
-        this.fx.popText(e.x, e.y, 'block');
+        this.fx.popText(e.x, e.y, 'block', undefined, undefined, m.f[e.victim].def.id === 'jansson');
         if (!demo) sfx.block();
         break;
       case 'guardbreak':
@@ -374,7 +374,9 @@ export class Game {
         const f = m.f[e.who];
         this.views[e.who]?.setFlash(0xffcc55, 1);
         this.fx.sparks(f.x, 1.2, 0xffd35a, 14);
-        this.fx.popText(f.x, 2.2, 'custom', (f.spec2 ? f.def.special2.name : f.def.special.name).toUpperCase(), f.spec2 ? '#ffb13a' : '#ffd35a');
+        // Jansson huutaa ruotsiksi erikoisiskun nimen sijaan
+        const svShout = f.def.id === 'jansson' ? (f.spec2 ? 'HAHA, TÖNT!' : 'KOM HIT DU!') : null;
+        this.fx.popText(f.x, 2.2, 'custom', svShout ?? (f.spec2 ? f.def.special2.name : f.def.special.name).toUpperCase(), f.spec2 ? '#ffb13a' : '#ffd35a');
         this.stage.setBloom(1.4);
         setTimeout(() => this.stage.setBloom(this.arena?.bloom ?? 0.6), 500);
         if (!demo) sfx.special(f.activeSpecial);

@@ -8,6 +8,10 @@ interface Puff { sprite: THREE.Sprite; alive: boolean; v: THREE.Vector3; life: n
 const WORDS_LIGHT = ['PLÄTS!', 'LÄTS!', 'MÄIS!', 'PLÖTS!', 'LITS!'];
 const WORDS_HEAVY = ['MÄISK!', 'KRUNTS!', 'TÖMPS!', 'JYSÄYS!', 'PLÄJÄYS!'];
 const WORDS_BLOCK = ['KLONK!', 'KILK!', 'TÖK!'];
+/** Janssonin kiusaus puhuu ruotsia */
+const SV_LIGHT = ['PANG!', 'SMACK!', 'PLASK!', 'SMÄLL!'];
+const SV_HEAVY = ['KRASCH!', 'DUNS!', 'BOM!', 'SKRÄLL!'];
+const SV_BLOCK = ['NEJ DU!', 'NIX!', 'ICKE!'];
 
 /** Hiukkaset: murut, höyry, kipinät, tekstipläjäykset ja ammusten mallit */
 export class FX {
@@ -94,8 +98,10 @@ export class FX {
     this.puff(x + (Math.random() - 0.5) * 0.8, y, (Math.random() - 0.5) * 0.5, 0xffffff, 0.3, 0.7, 1.6);
   }
 
-  popText(x: number, y: number, kind: 'light' | 'heavy' | 'block' | 'custom', custom?: string, color = '#ffe14d'): void {
-    const list = kind === 'heavy' ? WORDS_HEAVY : kind === 'block' ? WORDS_BLOCK : WORDS_LIGHT;
+  popText(x: number, y: number, kind: 'light' | 'heavy' | 'block' | 'custom', custom?: string, color = '#ffe14d', swedish = false): void {
+    const list = swedish
+      ? (kind === 'heavy' ? SV_HEAVY : kind === 'block' ? SV_BLOCK : SV_LIGHT)
+      : (kind === 'heavy' ? WORDS_HEAVY : kind === 'block' ? WORDS_BLOCK : WORDS_LIGHT);
     const word = custom ?? list[Math.floor(Math.random() * list.length)];
     const fill = kind === 'block' ? '#cfe8ff' : kind === 'heavy' ? '#ff5a3c' : color;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(word, fill, '#2a0f05'), transparent: true, depthWrite: false, depthTest: false }));
@@ -145,7 +151,7 @@ export class FX {
         const tail = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 4), std(0xffffff, { roughness: 0.7 }));
         tail.position.set(-0.4, -0.28, 0);
         tail.rotation.z = -2.3;
-        const word = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex('HÖH!', '#005293', '#fecb00'), transparent: true, depthWrite: false }));
+        const word = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex('TÖNT!', '#005293', '#fecb00'), transparent: true, depthWrite: false }));
         word.scale.set(0.95, 0.475, 1);
         word.position.z = 0.2;
         g.add(bubble, tail, word);

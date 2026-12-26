@@ -602,7 +602,7 @@ export class Match {
               f.meter = Math.min(MAX_METER, f.meter + meter * 0.6);
               opp.stamina = Math.max(0, opp.stamina - stam);
               f.stamina = Math.min(MAX_STAMINA, f.stamina + stam);
-              this.emit({ t: 'fxText', x: opp.x, y: opp.y + 2.2, text: 'RAHAT TÄNNE!', color: '#fecb00' });
+              this.emit({ t: 'fxText', x: opp.x, y: opp.y + 2.2, text: 'HIT MED PENGARNA!', color: '#fecb00' });
             }
           }
         }
@@ -851,7 +851,7 @@ export class Match {
       // härnäys: sanat sattuvat torjuttunakin
       if (p.tease && tgt.hp > 0) {
         tgt.teased = Math.max(tgt.teased, p.tease);
-        this.emit({ t: 'fxText', x: tgt.x, y: tgt.y + 2.1, text: 'KIUSATTU!', color: '#5aa0ff' });
+        this.emit({ t: 'fxText', x: tgt.x, y: tgt.y + 2.1, text: 'MOBBAD!', color: '#5aa0ff' });
       }
       // juurikoukku nykäisee kohteen eteen (ei torjuttuna)
       if (p.pull && tgt.hp > 0 && tgt.state !== 'blockstun' && tgt.state !== 'dizzy') {

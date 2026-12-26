@@ -87,12 +87,14 @@ export class Hud {
     this.timer.classList.toggle('low', secs <= 10 && m.phase === 'fight');
   }
 
-  combo(side: 0 | 1, n: number): void {
+  combo(side: 0 | 1, n: number, swedish = false): void {
     // side = hyökkääjän puoli
     this.comboEl[side]?.remove();
     const el = document.createElement('div');
     el.className = `combo ${side ? 'r' : 'l'}`;
-    el.innerHTML = `${n} OSUMAA!<small>${n >= 5 ? 'Joulun ihme!' : n >= 4 ? 'Herkullista!' : 'Hyvä sarja'}</small>`;
+    el.innerHTML = swedish
+      ? `${n} SMÄLLAR!<small>${n >= 5 ? 'Ett riktigt julmirakel!' : n >= 4 ? 'Smaskens!' : 'Inte illa'}</small>`
+      : `${n} OSUMAA!<small>${n >= 5 ? 'Joulun ihme!' : n >= 4 ? 'Herkullista!' : 'Hyvä sarja'}</small>`;
     this.root.appendChild(el);
     this.comboEl[side] = el;
     setTimeout(() => {
