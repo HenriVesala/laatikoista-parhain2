@@ -250,6 +250,15 @@ export class Match {
     att.attackHit = true;
     const heavy = spec.id === 'heavy';
     const tired = att.attackTired ? 0.5 : 1;
+    // ilmasta ilmaan: tehokkaampi isku, joka lennättää lyödyn taaksepäin
+    if (att.air && !att.grounded && !def.grounded && def.state !== 'knockdown') {
+      this.applyHit(att, def, {
+        dmg: spec.dmg * 1.6 * tired, kb: 9, launch: 4.5, hitstun: 30, blockstun: spec.blockstun, hitstop: 10,
+        knockdown: true, kind: 'air', heavy: true,
+        x: (hx0 + hx1) / 2 * 0.4 + def.x * 0.6, y: att.y + 0.9,
+      });
+      return;
+    }
     this.applyHit(att, def, {
       dmg: spec.dmg * tired,
       kb: spec.kb,

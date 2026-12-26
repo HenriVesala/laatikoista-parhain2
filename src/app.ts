@@ -302,7 +302,8 @@ export class Game {
         const dir = Math.sign(vic.x - att.x) || 1;
         this.fx.crumbBurst(e.x, e.y, dir, this.colorsOf(e.victim), e.heavy ? 24 : 10, e.heavy ? 1.3 : 1);
         this.fx.sparks(e.x, e.y, 0xffe08a, e.heavy ? 8 : 4);
-        if (!demo || Math.random() < 0.5) this.fx.popText(e.x, e.y, e.heavy ? 'heavy' : 'light');
+        if (e.kind === 'air') this.fx.popText(e.x, e.y, 'custom', 'ILMAOSUMA!', '#7fd8ff');
+        else if (!demo || Math.random() < 0.5) this.fx.popText(e.x, e.y, e.heavy ? 'heavy' : 'light');
         if (!demo) {
           sfx.hit(e.heavy, 0.85 + Math.random() * 0.3);
           if (e.combo >= 3) this.hud.combo(e.attacker, e.combo);
@@ -1270,6 +1271,7 @@ export class Game {
         this.showLadder();
       },
       key: (c: string) => this.onKey(c),
+      match: () => this.match,
       stage: this.stage,
       audio,
       music,
