@@ -160,6 +160,8 @@ html, body {
 .ladder.long .rung.cur { transform: scale(1.04); }
 .card .trophy { position: absolute; top: -12px; right: -6px; font-style: normal; font-size: 22px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
 .title-menu button.gold { color: var(--gold); }
+.title-menu.five { flex-wrap: nowrap; gap: 10px; }
+.title-menu.five button { min-width: 0; padding: 12px 16px; font-size: clamp(13px, 1.55vw, 21px); white-space: nowrap; }
 .rung .lbl { margin-left: auto; font: 900 12px var(--head); color: var(--gold); }
 .vs { font: 900 clamp(60px, 9vw, 120px) var(--head); color: var(--red); -webkit-text-stroke: 3px var(--cream); animation: pop 0.6s; filter: drop-shadow(0 6px 0 #3a1406); }
 

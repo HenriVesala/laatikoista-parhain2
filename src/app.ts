@@ -647,7 +647,7 @@ export class Game {
       <div class="screen" style="justify-content:space-between;padding:6vh 0 5vh">
         <div class="logo"><div class="l1">LAATIKOISTA PARHAIN</div><div class="l2">II</div><div class="sub">Joulupöydän suurin taistelu jatkuu</div></div>
         <div style="flex:1"></div>
-        <div class="menu title-menu">
+        <div class="menu title-menu ${this.bestCupOpen() ? 'five' : ''}">
           <button>Yksinpeli</button>
           ${this.bestCupOpen() ? '<button class="gold">Laatikoista parhain -cup</button>' : ''}
           <button>Kaksinpeli</button>
